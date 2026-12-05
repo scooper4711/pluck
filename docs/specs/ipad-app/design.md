@@ -8,7 +8,7 @@
   `scripts/build-app.sh` and the release keep building `Pluck`.
 - `ios/Pluck.xcodeproj` (scheme `Pluck-iPad`) is the iPad app. Its only source
   is `ios/App/PluckMain.swift`; it links `PluckUI` from the local package.
-  Signing, the version from git (`scripts/version.sh`) and the App Group
+  Signing, the version from `VERSION` and the build number from git (`scripts/version.sh`) and the App Group
   entitlement follow Mapsmith's `ios/` folder. `TARGETED_DEVICE_FAMILY` is 1,2: the
   iPad and the iPhone (R8.2).
 - `PluckKit` builds for both. `SystemPasteboard` is `NSPasteboard` or

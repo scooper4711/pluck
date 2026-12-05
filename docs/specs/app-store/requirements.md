@@ -12,7 +12,8 @@ tabletop-kit's `scripts/package-appstore.sh` (its `appstore-build` spec).
 - R1.3 Its entitlements leave out the Downloads folder, which only the updater used. The network client entitlement
   stays because the WKWebView preview renders nothing in the sandbox without it.
 - R1.4 The build number (`BUILD_NUMBER`) is apart from the version: it is the number of commits on main
-  (scripts/version.sh), so it increases with every merge and every upload. The bundle declares
+  (scripts/version.sh), so it increases with every merge and every upload. The version is the one in the
+  `VERSION` file, which names the release being worked toward. The bundle declares
   `ITSAppUsesNonExemptEncryption` as false, a copyright line and the real version.
 
 ## R2 Privacy
