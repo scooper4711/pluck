@@ -76,12 +76,15 @@ extension HTMLPreviewView: UIViewRepresentable {
 #endif
 
 /// The page the preview wraps around the extracted markup. Its styling is for display only and
-/// is never part of what is copied or exported.
+/// is never part of what is copied or exported. Without the viewport line an iPhone lays the page out
+/// 980 points wide and shrinks it, so the text comes out too small to read.
 enum HTMLPreviewPage {
     static func document(around markup: String) -> String {
         """
         <!doctype html>
-        <html><head><meta charset="utf-8"><style>\(style)</style></head>
+        <html><head><meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>\(style)</style></head>
         <body>
         \(markup)
         <script>\(copyScript)</script>
