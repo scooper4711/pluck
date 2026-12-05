@@ -8,7 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- A maintenance release on the newest shared Tableside Toolkit components, with no change to what Pluck does
+- Built on the newest shared Tableside Toolkit components
+
+### Fixed
+- HTML text is a readable size on the iPhone
 
 ## [2.1.0] - 2026-11-21
 
