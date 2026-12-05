@@ -1,9 +1,12 @@
 import XCTest
 
 /// The App Store's pictures: tabletop-kit's `store-screenshots.sh` runs these on an iPhone, an iPhone Duo and an
-/// iPad, numbered in the order the store shows them. They open the PDF named by `STORE_PDF`, since the app has no
-/// PDFs of its own: the sample adventure kept with the store listing. Skipped unless the script names the folder
-/// to save into.
+/// iPad, numbered in the order the store shows them. They open the PDF named by `TEST_RUNNER_STORE_PDF`, since the
+/// app has no PDFs of its own: the sample adventure kept with the store listing. Skipped unless that and the folder
+/// to save into are set:
+///
+///     TEST_RUNNER_STORE_PDF="$PWD/../tableside-store/pluck/sample-scenario/The Sleeping Lantern.pdf" \
+///         ../tabletop-kit/scripts/store-screenshots.sh ios/Pluck.xcodeproj Pluck-iPad <out-dir>
 final class StoreScreenshots: PluckUITestCase {
     /// Pages of the sample adventure, by what they show.
     private enum Page {
@@ -39,6 +42,8 @@ final class StoreScreenshots: PluckUITestCase {
         open()
         choosePage(Page.treasure)
         hidePages()
+        // The subject is the page's images: fail rather than save a picture of the navigator.
+        XCTAssertTrue(images.firstMatch.isHittable, app.debugDescription)
         try save("02-page")
     }
 
