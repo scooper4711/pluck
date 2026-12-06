@@ -4,10 +4,14 @@
 <dict>
     <key>com.apple.security.app-sandbox</key>
     <true/>
+    <!-- Pluck makes no requests of its own, but the HTML text view's WKWebView (loadHTMLString) stays blank in
+         the sandbox without network access: tried in a sandboxed App Store build on 2026-12-06. The updater of
+         direct-download builds uses it too. -->
     <key>com.apple.security.network.client</key>
     <true/>
     <key>com.apple.security.files.user-selected.read-write</key>
     <true/>
+    <!-- Only the updater saves into Downloads, so scripts/build-app.sh removes this from the App Store build. -->
     <key>com.apple.security.files.downloads.read-write</key>
     <true/>
     <!-- Scrollkeeper's folder in the Tableside Toolkit's App Group: its library list, covers and downloads, which
