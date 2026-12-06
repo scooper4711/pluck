@@ -34,7 +34,7 @@ struct DocumentRouterTests {
 
     @Test("Documents open independently of each other")
     func independentModels() async throws {
-        let models = [PluckModel(), PluckModel()]
+        let models = [PluckModel(defaults: MemoryDefaults()), PluckModel(defaults: MemoryDefaults())]
         for (model, color) in zip(models, [Color.red, Color.blue]) {
             let builder = PDFBuilder()
             builder.addPage(painting: [builder.addSolidImage(color)])

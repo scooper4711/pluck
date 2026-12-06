@@ -7,11 +7,11 @@ import Testing
 @MainActor
 @Suite("App workflows")
 struct PluckModelTests {
-    private let defaults: UserDefaults
+    private let defaults: MemoryDefaults
     private let model: PluckModel
 
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: "PluckTests-\(UUID().uuidString)"))
+        defaults = MemoryDefaults()
         defaults.set(true, forKey: WebPOptions.losslessDefaultsKey)
         model = PluckModel(defaults: defaults)
     }

@@ -110,7 +110,7 @@ struct TextRendererTests {
     @Test("Each format has its own file extension and the option comes from user defaults")
     func formatsAndOptions() throws {
         #expect(TextFormat.allCases.map(\.fileExtension) == ["txt", "md", "html"])
-        let defaults = try #require(UserDefaults(suiteName: "PluckTests-\(UUID().uuidString)"))
+        let defaults = MemoryDefaults()
         #expect(!TextRenderOptions(defaults: defaults).usesObsidianCallouts)
         defaults.set(true, forKey: TextRenderOptions.obsidianCalloutsDefaultsKey)
         #expect(TextRenderOptions(defaults: defaults).usesObsidianCallouts)

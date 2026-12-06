@@ -7,11 +7,11 @@ import Testing
 @MainActor
 @Suite("Text mode workflows")
 struct TextModelTests {
-    private let defaults: UserDefaults
+    private let defaults: MemoryDefaults
     private let model: PluckModel
 
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: "PluckTests-\(UUID().uuidString)"))
+        defaults = MemoryDefaults()
         model = PluckModel(defaults: defaults)
     }
 
