@@ -7,9 +7,9 @@ import Foundation
 public struct BookmarkedRecentDocuments: RecentDocumentStore {
     public static let defaultsKey = "recentDocumentBookmarks"
 
-    private let defaults: UserDefaults
+    private let defaults: any DefaultsStore
 
-    public init(defaults: UserDefaults = .standard) {
+    public init(defaults: any DefaultsStore = UserDefaults.standard) {
         self.defaults = defaults
     }
 

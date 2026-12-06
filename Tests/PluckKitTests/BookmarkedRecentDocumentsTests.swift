@@ -6,12 +6,12 @@ import Testing
 @MainActor
 @Suite("Bookmarked recent documents")
 struct BookmarkedRecentDocumentsTests {
-    private let defaults: UserDefaults
+    private let defaults: MemoryDefaults
     private let store: BookmarkedRecentDocuments
     private let folder: URL
 
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: "PluckTests-\(UUID().uuidString)"))
+        defaults = MemoryDefaults()
         store = BookmarkedRecentDocuments(defaults: defaults)
         folder = try TemporaryDirectory.make()
     }

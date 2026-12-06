@@ -53,7 +53,7 @@ struct ImageEncodingTests {
 
     @Test("WebP options come from user defaults, falling back to lossy at quality 90")
     func optionsFromDefaults() throws {
-        let defaults = try #require(UserDefaults(suiteName: "PluckTests-\(UUID().uuidString)"))
+        let defaults = MemoryDefaults()
         #expect(WebPOptions(defaults: defaults) == WebPOptions(isLossless: false, quality: 90))
 
         defaults.set(true, forKey: WebPOptions.losslessDefaultsKey)

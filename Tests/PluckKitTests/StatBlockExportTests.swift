@@ -80,7 +80,7 @@ struct StatBlockExportTests {
     @MainActor
     func copyStatus() throws {
         let pasteboard = MemoryPasteboard()
-        let model = PluckModel(defaults: try #require(UserDefaults(suiteName: "PluckTests-\(UUID().uuidString)")))
+        let model = PluckModel(defaults: MemoryDefaults())
         model.copyStatBlocks([block], to: pasteboard)
         #expect(model.statusMessage == "Copied the stat block for Gwibble (1-2)")
         model.copyStatBlocks([block, block], to: pasteboard)

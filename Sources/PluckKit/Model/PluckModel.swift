@@ -60,11 +60,11 @@ public final class PluckModel {
     /// Bumped on every open so a superseded scan can tell it should stop.
     @ObservationIgnored private var generation = 0
     /// Where the settings are kept; internal for the text this model renders (`PluckModel+Text`).
-    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored let defaults: any DefaultsStore
 
     @ObservationIgnored private var password = ""
 
-    public init(defaults: UserDefaults = .standard) {
+    public init(defaults: any DefaultsStore = UserDefaults.standard) {
         self.defaults = defaults
         textFormat = defaults.string(forKey: Self.textFormatDefaultsKey).flatMap(TextFormat.init) ?? .markdown
     }

@@ -183,7 +183,7 @@ final class StubWeb: URLProtocol, @unchecked Sendable {
     }
 
     @Test func checksAtLaunchOnlyForReleasedVersionsWhenSwitchedOn() throws {
-        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let defaults = MemoryDefaults()
         #expect(makeUpdater().checksAtLaunch(in: defaults))
         #expect(!makeUpdater(running: "0.0.0").checksAtLaunch(in: defaults))
         defaults.set(false, forKey: AppUpdater.checksAtLaunchKey)

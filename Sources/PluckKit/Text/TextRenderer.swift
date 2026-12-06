@@ -35,7 +35,7 @@ public struct TextRenderOptions: Equatable, Sendable {
         self.usesObsidianCallouts = usesObsidianCallouts
     }
 
-    public init(defaults: UserDefaults) {
+    public init(defaults: any DefaultsStore) {
         self.init(usesObsidianCallouts: defaults.bool(forKey: Self.obsidianCalloutsDefaultsKey))
     }
 }
