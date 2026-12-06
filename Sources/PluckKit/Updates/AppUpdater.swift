@@ -96,7 +96,7 @@ public final class AppUpdater {
 
     /// Whether to check when the app opens: when the user has not turned it off, and only for a released
     /// version, since a build without one (0.0.0) would always find an update.
-    public func checksAtLaunch(in defaults: UserDefaults) -> Bool {
+    public func checksAtLaunch(in defaults: any DefaultsStore) -> Bool {
         let isOn = defaults.object(forKey: Self.checksAtLaunchKey) as? Bool ?? true
         return isOn && currentVersion > AppVersion("0")
     }

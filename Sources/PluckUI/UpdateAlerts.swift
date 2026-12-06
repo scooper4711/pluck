@@ -14,7 +14,7 @@ extension AppUpdater {
 enum UpdateAlerts {
     /// The check when the app opens, unless the user turned it off; it speaks up only about a newer version.
     static func checkAtLaunch(_ updater: AppUpdater) async {
-        guard updater.checksAtLaunch(in: .standard) else { return }
+        guard updater.checksAtLaunch(in: UserDefaults.standard) else { return }
         await updater.checkForUpdateQuietly()
         await present(updater)
     }

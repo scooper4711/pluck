@@ -19,7 +19,7 @@ public struct WebPOptions: Equatable, Sendable {
         self.quality = min(100, max(0, quality))
     }
 
-    public init(defaults: UserDefaults) {
+    public init(defaults: any DefaultsStore) {
         let hasQuality = defaults.object(forKey: Self.qualityDefaultsKey) != nil
         self.init(
             isLossless: defaults.bool(forKey: Self.losslessDefaultsKey),
