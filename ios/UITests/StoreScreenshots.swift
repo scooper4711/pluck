@@ -128,13 +128,10 @@ extension StoreScreenshots {
     private func hidePages() {
         let anyRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Page ")).firstMatch
         guard isPhone, anyRow.exists else { return }
-        // The iPhone Duo's navigator scrolls its Done button away with the pages: bring it back first.
+        // Done is in the navigator's footer, where the iPhone Duo's side rail can't leave it out.
         let done = app.buttons["Done"]
-        for _ in 0..<12 where !done.isHittable {
-            anyRow.swipeDown(velocity: .fast)
-        }
-        // The shot still shows the page it chose when the Duo keeps its navigator.
-        if done.isHittable { done.tap() }
+        XCTAssertTrue(done.waitForExistence(timeout: 10), app.debugDescription)
+        done.tap()
     }
 
     /// Narrows the window to one page, scrolling the navigator to it first: a list only holds the rows in view.
