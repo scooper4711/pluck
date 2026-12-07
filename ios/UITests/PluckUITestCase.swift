@@ -16,7 +16,7 @@ class PluckUITestCase: XCTestCase {
 
     func launch(_ orientation: UIDeviceOrientation = .landscapeLeft, withSample: Bool = false) {
         XCUIDevice.shared.orientation = orientation
-        app.launchArguments = withSample ? ["-UITestSample"] : []
+        app.launchArguments = ["-UITestNoAnimations"] + (withSample ? ["-UITestSample"] : [])
         app.launch()
     }
 
