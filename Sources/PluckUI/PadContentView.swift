@@ -17,11 +17,10 @@ struct PadContentView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $presenter.columnVisibility,
                             preferredCompactColumn: $presenter.compactColumn) {
-            PageSidebar(model: model)
+            sidebar
                 .navigationTitle(documentName ?? "Pages")
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 420)
-                .toolbar { compactSidebarTools }
         } detail: {
             DocumentDetail(model: model, actions: actions, thumbnailSize: thumbnailSize,
                            isDropTargeted: isDropTargeted, openFromScrollkeeper: actions.openFromScrollkeeper)
@@ -40,11 +39,11 @@ struct PadContentView: View {
     }
 
     /// On its own screen the navigator has a way back to the images or text of the pages chosen.
-    @ToolbarContentBuilder private var compactSidebarTools: some ToolbarContent {
+    @ViewBuilder private var sidebar: some View {
         if isCompact {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { presenter.compactColumn = .detail }
-            }
+            PageSidebar(model: model) { presenter.compactColumn = .detail }
+        } else {
+            PageSidebar(model: model)
         }
     }
 

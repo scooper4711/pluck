@@ -4,6 +4,19 @@ import SwiftUI
 /// The navigator: every page of the PDF, multi-selectable to filter the image grid.
 struct PageSidebar: View {
     @Bindable var model: PluckModel
+    /// Where the navigator is a screen of its own: back to the images or text. The footer carries it, since
+    /// the iPhone Duo's side rail leaves the navigator's toolbar out.
+    private let done: (() -> Void)?
+
+    init(model: PluckModel) {
+        self.model = model
+        done = nil
+    }
+
+    init(model: PluckModel, done: @escaping () -> Void) {
+        self.model = model
+        self.done = done
+    }
 
     /// The pixel size thumbnails are drawn at, stepped so that dragging the divider does not
     /// redraw every page at every width.
@@ -47,15 +60,30 @@ struct PageSidebar: View {
             thumbnailPixels = pixels
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !model.selectedPages.isEmpty {
-                Button("Show All Pages") { model.selectedPages = [] }
-                    #if os(macOS)
-                    .buttonStyle(.link)
-                    #endif
+            if let done {
+                HStack {
+                    showAllPages
+                    Spacer()
+                    Button("Done", action: done).bold()
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(.bar)
+            } else if !model.selectedPages.isEmpty {
+                showAllPages
                     .frame(maxWidth: .infinity)
                     .padding(8)
                     .background(.bar)
             }
+        }
+    }
+
+    @ViewBuilder private var showAllPages: some View {
+        if !model.selectedPages.isEmpty {
+            Button("Show All Pages") { model.selectedPages = [] }
+                #if os(macOS)
+                .buttonStyle(.link)
+                #endif
         }
     }
 }

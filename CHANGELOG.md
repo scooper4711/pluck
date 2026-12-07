@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - HTML text is a readable size on the iPhone
+- The iPhone Duo's page list has a Done button back to the images again; on the iPhone it is at the foot of the list
 
 ## [2.1.0] - 2026-11-21
 
