@@ -32,6 +32,11 @@ final class PhoneLayoutUITests: PluckUITestCase {
         app.buttons["BackButton"].tap()
         let secondPage = app.buttons["Page 2, 1 image"]
         XCTAssertTrue(secondPage.waitForExistence(timeout: 10), app.debugDescription)
+        // A short screen, such as the iPhone Duo's, has the row under the footer with Done: scroll it up first.
+        // XCUITest calls a row under the footer hittable, so go by where it is.
+        for _ in 0..<5 where secondPage.frame.midY > app.frame.maxY - 120 {
+            app.buttons["Page 1, 2 images"].swipeUp(velocity: .slow)
+        }
         secondPage.tap()
         keepScreenshot("iPhone pages")
         app.buttons["Done"].tap()
