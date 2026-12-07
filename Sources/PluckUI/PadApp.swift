@@ -12,6 +12,9 @@ public struct PluckApp: App {
 
     public init() {
         ImageDrag.removeLeftovers()
+        #if DEBUG
+        UITestAnimations.turnOffIfRequested()
+        #endif
     }
 
     public var body: some Scene {
