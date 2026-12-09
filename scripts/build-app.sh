@@ -63,6 +63,9 @@ if [[ "${CHANNEL:-}" == "appstore" ]]; then
     # Only the updater saves into Downloads, and the App Store build has none (review asks what each is for).
     /usr/libexec/PlistBuddy -c "Delete :com.apple.security.files.downloads.read-write" "$ENTITLEMENTS"
 fi
+# From Xcode 27, swift build marks the binary with the deployment target where the SDK belongs, and macOS then gives
+# the app the old look (tabletop-kit#109). Found beside the package, like the packager below; before signing.
+.build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
 scripts/sign-app.sh "$APP" "$ENTITLEMENTS"
 echo "Built $APP ($VERSION, build $BUILD_NUMBER)"
 
