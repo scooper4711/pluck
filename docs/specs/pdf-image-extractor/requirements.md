@@ -116,3 +116,21 @@ image inside it for copying, dragging out, or exporting as WebP.
   opens straight from there, without asking Scrollkeeper: its single PDF, or
   the PDFs of an unpacked archive. A title in a download folder the user chose
   in Scrollkeeper, which Pluck can't read, is still asked for (R8.3).
+
+## R9 Map Mode
+- R9.1 Map Mode (a toggle in the toolbar, View › Map Mode, ⌃⌘M, and the
+  iPad's More menu) shows each picture as the page does: what the page
+  paints over it, such as a map's labels, is part of the picture. It is
+  remembered between launches.
+- R9.2 With Map Mode off, extraction is exactly R3 and R4: nothing is
+  re-rendered and no picture loses resolution.
+- R9.3 A picture in Map Mode is the page rendered over the area the image
+  covers, at the image's own resolution but at least 300 dpi, and at most
+  8192 pixels a side.
+- R9.4 In Map Mode each placement that looks different is its own picture
+  (the same map with other labels on another page is another picture);
+  placements that look the same are shown once.
+- R9.5 An image whose placement isn't followed (inside a tiling pattern or an
+  annotation) stays the plain image in Map Mode.
+- R9.6 Switching mode shows the other set of pictures and clears the
+  selection; a mode not yet scanned for the PDF is scanned then.

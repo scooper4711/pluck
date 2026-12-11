@@ -53,6 +53,19 @@ and staples the ticket to it. The team ID is kept only in the secrets and the ke
 Only a thumbnail of each image stays in memory. Full-resolution pixels are
 re-decoded on demand from an `ImageLocator` (page index + occurrence index).
 
+### Map Mode
+
+`PDFPageScanner` follows the transformation matrix (`q`, `Q`, `cm`, a form's
+`/Matrix`; a form's own `Q` can't reach the page's saved states) and gives
+each occurrence its `placement`, the unit square under the matrix. Images in
+tiling patterns and annotation appearances get none. `PDFMapRenderer` draws
+the page (Core Graphics, so annotations are not drawn) into that rectangle.
+`scanPage(at:inMapMode:)` renders a 400-pixel version for the thumbnail and
+the identity (`<image hash>-<rendering hash>`), and marks the image
+`isMapRendering`, which `RenderRequest` passes to `loadImage(at:inMapMode:)`.
+The model keeps one `LibraryScan` per mode and scans a mode when it is first
+shown. With Map Mode off none of this code runs.
+
 ## Editing
 
 `ImageTransform` models the eight orientations as "mirror, then N clockwise
