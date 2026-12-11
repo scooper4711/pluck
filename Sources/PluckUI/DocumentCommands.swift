@@ -22,6 +22,9 @@ struct DocumentCommands: Commands {
                 .keyboardShortcut("1")
             Button("Text") { actions?.show(.text) }
                 .keyboardShortcut("2")
+            Toggle("Map Mode", isOn: mapMode)
+                .keyboardShortcut("m", modifiers: [.command, .control])
+                .disabled(actions == nil)
             Divider()
         }
         CommandMenu("Image") {
@@ -42,6 +45,10 @@ struct DocumentCommands: Commands {
                 .keyboardShortcut("y")
             #endif
         }
+    }
+
+    private var mapMode: Binding<Bool> {
+        Binding(get: { actions?.model.isMapMode ?? false }, set: { actions?.model.isMapMode = $0 })
     }
 }
 

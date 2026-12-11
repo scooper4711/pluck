@@ -100,6 +100,9 @@ struct PluckToolbar: ToolbarContent {
                     }
                 }
                 .pickerStyle(.menu)
+                Toggle("Map Mode", systemImage: "map", isOn: $model.isMapMode)
+                    .help("Show each picture as the page does, with the labels painted over it, as on a map")
+                    .accessibilityIdentifier("mapModeToggle")
                 Divider()
             }
             Button("Settings…", systemImage: "gearshape") { actions.presenter.isShowingSettings = true }
