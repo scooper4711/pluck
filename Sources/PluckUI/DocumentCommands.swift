@@ -22,7 +22,7 @@ struct DocumentCommands: Commands {
                 .keyboardShortcut("1")
             Button("Text") { actions?.show(.text) }
                 .keyboardShortcut("2")
-            Toggle("Map Mode", isOn: mapMode)
+            Toggle("Map Mode", isOn: mapMode(isOn: actions?.model.isMapMode ?? false))
                 .keyboardShortcut("m", modifiers: [.command, .control])
                 .disabled(actions == nil)
             Divider()
@@ -47,8 +47,10 @@ struct DocumentCommands: Commands {
         }
     }
 
-    private var mapMode: Binding<Bool> {
-        Binding(get: { actions?.model.isMapMode ?? false }, set: { actions?.model.isMapMode = $0 })
+    /// `isOn` is read in `body`, so the check mark follows the model; read inside the binding, it
+    /// wasn't observed and went stale. A click flips the model's own state, whatever the mark shows.
+    private func mapMode(isOn: Bool) -> Binding<Bool> {
+        Binding(get: { isOn }, set: { _ in actions?.model.isMapMode.toggle() })
     }
 }
 
