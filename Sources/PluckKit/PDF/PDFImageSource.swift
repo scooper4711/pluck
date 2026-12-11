@@ -34,16 +34,18 @@ public final class PDFImageSource: @unchecked Sendable {
         pageCount = document.numberOfPages
     }
 
-    /// Finds, decodes and summarizes every image painted by a page.
-    public func scanPage(at pageIndex: Int) -> PageScanResult {
+    /// Finds, decodes and summarizes every image painted by a page. In Map Mode each picture is
+    /// summarized as the page shows it, with what is painted over it; see `PDFMapRenderer`.
+    public func scanPage(at pageIndex: Int, inMapMode: Bool = false) -> PageScanResult {
         lock.withLock {
             var result = PageScanResult()
             var occurrenceIndex = 0
-            scan(pageIndex) { occurrence in
+            scan(pageIndex) { page, occurrence in
                 let locator = ImageLocator(pageIndex: pageIndex, occurrenceIndex: occurrenceIndex)
                 occurrenceIndex += 1
                 if let image = self.summary(of: occurrence, at: locator) {
-                    result.images.append(image)
+                    result.images.append(
+                        inMapMode ? Self.mapSummary(of: image, on: page, at: occurrence, locator: locator) : image)
                 } else {
                     result.failureCount += 1
                 }
@@ -52,14 +54,18 @@ public final class PDFImageSource: @unchecked Sendable {
         }
     }
 
-    /// Decodes the full-resolution pixels of a previously scanned image.
-    public func loadImage(at locator: ImageLocator) throws -> RasterImage {
+    /// Decodes the full-resolution pixels of a previously scanned image; in Map Mode, renders
+    /// them as the page shows them.
+    public func loadImage(at locator: ImageLocator, inMapMode: Bool = false) throws -> RasterImage {
         try lock.withLock {
             var occurrenceIndex = 0
             var outcome: Result<RasterImage, Error>?
-            scan(locator.pageIndex) { occurrence in
+            scan(locator.pageIndex) { page, occurrence in
                 if occurrenceIndex == locator.occurrenceIndex {
                     outcome = Self.decodeResult(of: occurrence)
+                    if inMapMode, let decoded = try? outcome?.get() {
+                        outcome = Self.mapRendering(of: decoded, on: page, at: occurrence)
+                    }
                 }
                 occurrenceIndex += 1
             }
@@ -70,9 +76,9 @@ public final class PDFImageSource: @unchecked Sendable {
         }
     }
 
-    private func scan(_ pageIndex: Int, visit: @escaping (PDFImageOccurrence) -> Void) {
+    private func scan(_ pageIndex: Int, visit: @escaping (CGPDFPage, PDFImageOccurrence) -> Void) {
         guard let page = document.page(at: pageIndex + 1) else { return }
-        autoreleasepool { PDFPageScanner.scan(page, visit: visit) }
+        autoreleasepool { PDFPageScanner.scan(page) { visit(page, $0) } }
     }
 
     private func summary(of occurrence: PDFImageOccurrence, at locator: ImageLocator) -> ExtractedImage? {
@@ -105,5 +111,37 @@ public final class PDFImageSource: @unchecked Sendable {
     private static func decode(_ occurrence: PDFImageOccurrence) throws -> RasterImage {
         let parser = PDFColorSpaceParser { occurrence.resource("ColorSpace", $0) }
         return try PDFImageDecoder(colorSpaceParser: parser).decode(occurrence.stream)
+    }
+}
+
+// MARK: - Map Mode
+
+extension PDFImageSource {
+    /// The picture as the page shows it, as its own picture: identified by the image and how its
+    /// placement looks, so the same map with other labels elsewhere is another picture. Falls back
+    /// to the plain image when its placement isn't known or can't be drawn. `image` may be the
+    /// summary of an earlier painting of the same stream, so the locator is this painting's.
+    private static func mapSummary(
+        of image: ExtractedImage, on page: CGPDFPage, at occurrence: PDFImageOccurrence, locator: ImageLocator
+    ) -> ExtractedImage {
+        guard let placement = occurrence.placement,
+              let size = PDFMapRenderer.pixelSize(
+                of: placement, imageWidth: image.pixelWidth, imageHeight: image.pixelHeight),
+              let thumbnailSize = PDFMapRenderer.thumbnailSize(of: placement, maximumDimension: thumbnailDimension),
+              let thumbnail = try? PDFMapRenderer.render(page, placement: placement, size: thumbnailSize),
+              let thumbnailImage = try? thumbnail.makeCGImage()
+        else { return image }
+        return ExtractedImage(
+            id: "\(image.id)-\(thumbnail.contentHash)", pixelWidth: Int(size.width), pixelHeight: Int(size.height),
+            thumbnail: thumbnailImage, locator: locator, isMapRendering: true)
+    }
+
+    private static func mapRendering(
+        of image: RasterImage, on page: CGPDFPage, at occurrence: PDFImageOccurrence
+    ) -> Result<RasterImage, Error> {
+        guard let placement = occurrence.placement,
+              let size = PDFMapRenderer.pixelSize(of: placement, imageWidth: image.width, imageHeight: image.height)
+        else { return .success(image) }
+        return Result { try PDFMapRenderer.render(page, placement: placement, size: size) }
     }
 }

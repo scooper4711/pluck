@@ -19,6 +19,7 @@ public final class PluckModel {
     }
 
     public static let textFormatDefaultsKey = "textFormat"
+    public static let mapModeDefaultsKey = "mapMode"
 
     public enum Phase: Equatable {
         case empty
@@ -28,11 +29,11 @@ public final class PluckModel {
         case failed(String)
     }
 
-    public private(set) var phase = Phase.empty
+    public internal(set) var phase = Phase.empty
     public private(set) var documentURL: URL?
     public private(set) var pageCount = 0
-    public private(set) var scannedPageCount = 0
-    public private(set) var library = ImageLibrary()
+    /// The images found so far, plainly and in Map Mode; see `PluckModel+MapMode`.
+    var scans = LibraryScans()
     public private(set) var transforms: [String: ImageTransform] = [:]
     /// The outcome of the last copy or export, for the status bar.
     public var statusMessage = ""
@@ -49,16 +50,20 @@ public final class PluckModel {
     public var textFormat: TextFormat {
         didSet { defaults.set(textFormat.rawValue, forKey: Self.textFormatDefaultsKey) }
     }
+    /// Shows each picture as the page does, with the labels and pictures painted over it.
+    public var isMapMode: Bool {
+        didSet { mapModeChanged() }
+    }
     /// The text of each page extracted so far, by page index.
     public private(set) var pageTexts: [Int: [TextBlock]] = [:]
     public private(set) var isLoadingText = false
     /// The page the navigator has last been asked to bring into view.
     public private(set) var pageReveal: PageReveal?
 
-    @ObservationIgnored private var source: PDFImageSource?
+    @ObservationIgnored private(set) var source: PDFImageSource?
     @ObservationIgnored private var thumbnailer: PDFPageThumbnailer?
     /// Bumped on every open so a superseded scan can tell it should stop.
-    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private(set) var generation = 0
     /// Where the settings are kept; internal for the text this model renders (`PluckModel+Text`).
     @ObservationIgnored let defaults: any DefaultsStore
 
@@ -67,6 +72,7 @@ public final class PluckModel {
     public init(defaults: any DefaultsStore = UserDefaults.standard) {
         self.defaults = defaults
         textFormat = defaults.string(forKey: Self.textFormatDefaultsKey).flatMap(TextFormat.init) ?? .markdown
+        isMapMode = defaults.bool(forKey: Self.mapModeDefaultsKey)
     }
 
     // MARK: - Derived state
@@ -102,7 +108,7 @@ public final class PluckModel {
             pageCount = opened.0.pageCount
             phase = .scanning
             if mode == .text { Task { await loadText() } }
-            await scanPages(of: opened.0, generation: openGeneration)
+            await scanPages(of: opened.0, generation: openGeneration, inMapMode: isMapMode)
         } catch PluckError.passwordRequired {
             phase = .passwordRequired(url)
         } catch {
@@ -221,8 +227,7 @@ public final class PluckModel {
     /// Forgets everything read from the PDF shown and what was chosen in it.
     private func clear() {
         pageCount = 0
-        scannedPageCount = 0
-        library = ImageLibrary()
+        scans = LibraryScans()
         transforms = [:]
         selectedPages = []
         selectedImageIDs = []
@@ -232,16 +237,6 @@ public final class PluckModel {
         isLoadingText = false
         source = nil
         thumbnailer = nil
-    }
-
-    private func scanPages(of source: PDFImageSource, generation scanGeneration: Int) async {
-        for pageIndex in 0..<source.pageCount {
-            let result = await Task.detached { source.scanPage(at: pageIndex) }.value
-            guard scanGeneration == generation else { return }
-            library.add(result, pageIndex: pageIndex)
-            scannedPageCount = pageIndex + 1
-        }
-        phase = .ready
     }
 
     private func export(_ images: [ExtractedImage], to directory: URL) async throws -> [URL] {
@@ -261,7 +256,9 @@ public final class PluckModel {
 
     func renderRequest(for image: ExtractedImage) throws -> RenderRequest {
         guard let source else { throw PluckError.noDocument(operation: "render an image") }
-        return RenderRequest(source: source, locator: image.locator, transform: transform(for: image))
+        return RenderRequest(
+            source: source, locator: image.locator, transform: transform(for: image),
+            isMapRendering: image.isMapRendering)
     }
 
     static func count(_ count: Int, _ noun: String) -> String {

@@ -12,6 +12,8 @@ public struct ExtractedImage: Identifiable, @unchecked Sendable {
     public let locator: ImageLocator
     /// Every page that paints this picture, ascending.
     public internal(set) var pageIndexes: [Int] = []
+    /// Rendered as the page shows it, with what is painted over it (Map Mode).
+    public internal(set) var isMapRendering = false
 
     public var longestSide: Int { max(pixelWidth, pixelHeight) }
 }

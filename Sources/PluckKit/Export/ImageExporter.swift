@@ -5,10 +5,12 @@ public struct RenderRequest: Sendable {
     let source: PDFImageSource
     let locator: ImageLocator
     let transform: ImageTransform
+    /// Renders the image as the page shows it, with what is painted over it.
+    var isMapRendering = false
 
     /// Decodes the full-resolution image and applies the user's rotation and flips.
     public func render() throws -> RasterImage {
-        try transform.apply(to: source.loadImage(at: locator))
+        try transform.apply(to: source.loadImage(at: locator, inMapMode: isMapRendering))
     }
 }
 
