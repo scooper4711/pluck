@@ -40,12 +40,14 @@ extension PluckModel {
         phase = shown?.isComplete == true ? .ready : .scanning
         guard shown == nil else { return }
         let inMapMode = isMapMode
+        // Marked as started now, not when the task runs, so quick toggling can't start a second scan.
+        scans[inMapMode: inMapMode] = LibraryScan()
         Task { await scanPages(of: source, generation: generation, inMapMode: inMapMode) }
     }
 
     /// Scans every page of `source` into the library of one mode. Returns when done or superseded.
     func scanPages(of source: PDFImageSource, generation scanGeneration: Int, inMapMode: Bool) async {
-        scans[inMapMode: inMapMode] = LibraryScan()
+        if scans[inMapMode: inMapMode] == nil { scans[inMapMode: inMapMode] = LibraryScan() }
         for pageIndex in 0..<source.pageCount {
             let result = await Task.detached { source.scanPage(at: pageIndex, inMapMode: inMapMode) }.value
             guard scanGeneration == generation else { return }

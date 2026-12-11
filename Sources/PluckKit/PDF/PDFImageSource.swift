@@ -62,10 +62,8 @@ public final class PDFImageSource: @unchecked Sendable {
             var outcome: Result<RasterImage, Error>?
             scan(locator.pageIndex) { page, occurrence in
                 if occurrenceIndex == locator.occurrenceIndex {
-                    outcome = Self.decodeResult(of: occurrence)
-                    if inMapMode, let decoded = try? outcome?.get() {
-                        outcome = Self.mapRendering(of: decoded, on: page, at: occurrence)
-                    }
+                    outcome = inMapMode
+                        ? Self.mapRendering(on: page, at: occurrence) : Self.decodeResult(of: occurrence)
                 }
                 occurrenceIndex += 1
             }
@@ -136,12 +134,17 @@ extension PDFImageSource {
             thumbnail: thumbnailImage, locator: locator, isMapRendering: true)
     }
 
+    /// The image's size comes from its dictionary (inline images abbreviate the keys), so the
+    /// picture isn't decoded only to be drawn again by the page.
     private static func mapRendering(
-        of image: RasterImage, on page: CGPDFPage, at occurrence: PDFImageOccurrence
+        on page: CGPDFPage, at occurrence: PDFImageOccurrence
     ) -> Result<RasterImage, Error> {
+        let dictionary = occurrence.stream.dictionary
         guard let placement = occurrence.placement,
-              let size = PDFMapRenderer.pixelSize(of: placement, imageWidth: image.width, imageHeight: image.height)
-        else { return .success(image) }
+              let width = dictionary?.object("Width")?.integer ?? dictionary?.object("W")?.integer,
+              let height = dictionary?.object("Height")?.integer ?? dictionary?.object("H")?.integer,
+              let size = PDFMapRenderer.pixelSize(of: placement, imageWidth: width, imageHeight: height)
+        else { return decodeResult(of: occurrence) }
         return Result { try PDFMapRenderer.render(page, placement: placement, size: size) }
     }
 }

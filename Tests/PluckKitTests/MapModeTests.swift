@@ -119,6 +119,20 @@ struct MapRenderingTests {
         #expect(isClose(map.pixel(360, 200), Color.white + [255]))
     }
 
+    @Test("An inline image is rendered at the size its abbreviated keys give")
+    func inlineImage() throws {
+        var content = Data("q 100 0 0 100 50 50 cm BI /W 2 /H 1 /CS /RGB /BPC 8 ID ".utf8)
+        content.append(Data(Color.red + Color.blue))
+        content.append(Data(" EI Q 0 0 0 rg 50 50 50 100 re f".utf8))
+        let builder = PDFBuilder()
+        builder.addPage(resources: "", content: content)
+        let source = try PDFImageSource(url: builder.write())
+
+        let map = try source.loadImage(at: ImageLocator(pageIndex: 0, occurrenceIndex: 0), inMapMode: true)
+
+        #expect(map.width == 417 && isClose(map.pixel(50, 200), Color.black + [255]))
+    }
+
     @Test("An image without a known placement stays the plain image in Map Mode")
     func unplacedFallsBack() throws {
         let builder = PDFBuilder()
@@ -209,6 +223,21 @@ struct MapModeModelTests {
         #expect(model.phase == .scanning)
         while model.phase != .ready { await Task.yield() }
         #expect(model.visibleImages.count == 1)
+    }
+
+    @Test("Toggling quickly starts Map Mode's scan once")
+    func quickToggling() async throws {
+        let model = PluckModel(defaults: defaults)
+        try await openAtlas(model)
+
+        model.isMapMode = true
+        // Marked as started before its task runs, so the next flips find it and start no other.
+        #expect(model.scans.map != nil)
+        model.isMapMode = false
+        model.isMapMode = true
+        while model.phase != .ready { await Task.yield() }
+
+        #expect(model.visibleImages.map(\.pageIndexes) == [[0, 2], [1]])
     }
 
     @Test("Flipping with no PDF open only remembers the choice")

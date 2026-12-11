@@ -64,7 +64,9 @@ the page (Core Graphics, so annotations are not drawn) into that rectangle.
 the identity (`<image hash>-<rendering hash>`), and marks the image
 `isMapRendering`, which `RenderRequest` passes to `loadImage(at:inMapMode:)`.
 The model keeps one `LibraryScan` per mode and scans a mode when it is first
-shown. With Map Mode off none of this code runs.
+shown. With Map Mode off the scanner still follows the matrix, which is only
+arithmetic beside the walk: the images found, their order, ids and pixels are
+those of R3 and R4, and nothing is rendered.
 
 ## Editing
 
