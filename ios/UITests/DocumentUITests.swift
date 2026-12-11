@@ -82,6 +82,17 @@ final class DocumentUITests: PluckUITestCase {
         XCTAssertTrue(status("3 images · 1 selected").exists, app.debugDescription)
     }
 
+    func testMapModeShowsThePicturesAgainWithoutTheSelection() {
+        launchWithSample()
+        chooseFromMoreMenu("Select All")
+        XCTAssertTrue(status("3 images · 3 selected").waitForExistence(timeout: 5), app.debugDescription)
+        // The sample's pictures have nothing painted over them, so Map Mode finds the same three.
+        chooseFromMoreMenu("Map Mode")
+        XCTAssertTrue(status("3 images").waitForExistence(timeout: 20), app.debugDescription)
+        chooseFromMoreMenu("Map Mode")
+        XCTAssertTrue(status("3 images").waitForExistence(timeout: 5), app.debugDescription)
+    }
+
     func testTappingPagesNarrowsTheImages() throws {
         try skipOnPhone()
         launchWithSample()

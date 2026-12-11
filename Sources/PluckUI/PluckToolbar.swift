@@ -59,6 +59,9 @@ struct PluckToolbar: ToolbarContent {
                 }
             }
             .help("Hide images smaller than this")
+            Toggle("Map Mode", systemImage: "map", isOn: $model.isMapMode)
+                .help("Show each picture as the page does, with the labels painted over it, as on a map")
+                .accessibilityIdentifier("mapModeToggle")
             Slider(value: $thumbnailSize, in: 96...360)
                 .frame(width: 110)
                 .help("Thumbnail size")

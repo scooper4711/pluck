@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Map Mode: pictures include the labels and icons the page paints over them, such as the names on a map
+
 ### Changed
 - Built on the newest shared Tableside Toolkit components
 

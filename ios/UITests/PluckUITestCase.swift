@@ -16,7 +16,8 @@ class PluckUITestCase: XCTestCase {
 
     func launch(_ orientation: UIDeviceOrientation = .landscapeLeft, withSample: Bool = false) {
         XCUIDevice.shared.orientation = orientation
-        app.launchArguments = ["-UITestNoAnimations"] + (withSample ? ["-UITestSample"] : [])
+        // Map Mode is remembered; every test starts with it off, whatever an earlier test chose.
+        app.launchArguments = ["-UITestNoAnimations", "-mapMode", "NO"] + (withSample ? ["-UITestSample"] : [])
         app.launch()
     }
 
