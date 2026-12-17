@@ -123,8 +123,7 @@ extension PDFImageSource {
         of image: ExtractedImage, on page: CGPDFPage, at occurrence: PDFImageOccurrence, locator: ImageLocator
     ) -> ExtractedImage {
         guard let placement = occurrence.placement,
-              let size = PDFMapRenderer.pixelSize(
-                of: placement, imageWidth: image.pixelWidth, imageHeight: image.pixelHeight),
+              let size = mapPixelSize(of: occurrence, placement: placement),
               let thumbnailSize = PDFMapRenderer.thumbnailSize(of: placement, maximumDimension: thumbnailDimension),
               let thumbnail = try? PDFMapRenderer.render(page, placement: placement, size: thumbnailSize),
               let thumbnailImage = try? thumbnail.makeCGImage()
@@ -134,17 +133,19 @@ extension PDFImageSource {
             thumbnail: thumbnailImage, locator: locator, isMapRendering: true)
     }
 
-    /// The image's size comes from its dictionary (inline images abbreviate the keys), so the
-    /// picture isn't decoded only to be drawn again by the page.
     private static func mapRendering(
         on page: CGPDFPage, at occurrence: PDFImageOccurrence
     ) -> Result<RasterImage, Error> {
-        let dictionary = occurrence.stream.dictionary
-        guard let placement = occurrence.placement,
-              let width = dictionary?.object("Width")?.integer ?? dictionary?.object("W")?.integer,
-              let height = dictionary?.object("Height")?.integer ?? dictionary?.object("H")?.integer,
-              let size = PDFMapRenderer.pixelSize(of: placement, imageWidth: width, imageHeight: height)
+        guard let placement = occurrence.placement, let size = mapPixelSize(of: occurrence, placement: placement)
         else { return decodeResult(of: occurrence) }
         return Result { try PDFMapRenderer.render(page, placement: placement, size: size) }
+    }
+
+    /// The size of a Map Mode picture, for the grid and the export alike. The image's resolution comes from its
+    /// dictionary (inline images abbreviate the keys), so the picture isn't decoded only to be drawn again by the
+    /// page. The dictionary wins even when a JPEG holds more pixels than it says, so both agree.
+    private static func mapPixelSize(of occurrence: PDFImageOccurrence, placement: CGRect) -> CGSize? {
+        guard let info = try? PDFImageInfo(stream: occurrence.stream) else { return nil }
+        return PDFMapRenderer.pixelSize(of: placement, imageWidth: info.width, imageHeight: info.height)
     }
 }
