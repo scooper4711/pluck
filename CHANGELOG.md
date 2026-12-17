@@ -10,12 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Map Mode: pictures include the labels and icons the page paints over them, such as the names on a map
 
+### Fixed
+- The iPhone Duo's page list has a Done button back to the images again; on the iPhone it is at the foot of the list
+
+## [2.1.1] - 2026-12-17
+
 ### Changed
 - Built on the newest shared Tableside Toolkit components
 
 ### Fixed
 - HTML text is a readable size on the iPhone
-- The iPhone Duo's page list has a Done button back to the images again; on the iPhone it is at the foot of the list
+
+[2.1.1]: https://github.com/scooper4711/pluck/releases/tag/v2.1.1
 
 ## [2.1.0] - 2026-11-21
 
