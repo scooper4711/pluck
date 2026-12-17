@@ -133,6 +133,23 @@ struct MapRenderingTests {
         #expect(map.width == 417 && isClose(map.pixel(50, 200), Color.black + [255]))
     }
 
+    @Test("The size shown and the size exported come from the same place, even when the JPEG disagrees")
+    func jpegLargerThanItsDictionary() throws {
+        // The dictionary says 10×10, the JPEG holds 1000×1000, and the page shows it 2 points square.
+        let builder = PDFBuilder()
+        let image = builder.addImage(
+            width: 10, height: 10, entries: "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode",
+            data: try Fixture.jpeg(color: Color.red, width: 1000, height: 1000))
+        builder.addPage(resources: "/XObject << /Im \(image) 0 R >>", content: "q 2 0 0 2 50 50 cm /Im Do Q")
+        let source = try PDFImageSource(url: builder.write())
+
+        let scanned = try #require(source.scanPage(at: 0, inMapMode: true).images.first)
+        let loaded = try source.loadImage(at: scanned.locator, inMapMode: true)
+
+        #expect(scanned.isMapRendering)
+        #expect(loaded.width == scanned.pixelWidth && loaded.height == scanned.pixelHeight)
+    }
+
     @Test("An image without a known placement stays the plain image in Map Mode")
     func unplacedFallsBack() throws {
         let builder = PDFBuilder()
@@ -238,6 +255,19 @@ struct MapModeModelTests {
         while model.phase != .ready { await Task.yield() }
 
         #expect(model.visibleImages.map(\.pageIndexes) == [[0, 2], [1]])
+    }
+
+    @Test("A Map Mode scan that starts after its PDF was closed leaves the empty window alone")
+    func scanStartingAfterClose() async throws {
+        let model = PluckModel(defaults: defaults)
+        try await openAtlas(model)
+
+        model.isMapMode = true
+        model.close()
+        // The scan's task runs only now, after the close it must not outlive.
+        try await Task.sleep(for: .milliseconds(300))
+
+        #expect(model.phase == .empty && model.scans.map == nil && model.visibleImages.isEmpty)
     }
 
     @Test("Flipping with no PDF open only remembers the choice")

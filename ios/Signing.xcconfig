@@ -12,9 +12,10 @@
 DEVELOPMENT_TEAM = 9SWRBY8HN9
 PRODUCT_BUNDLE_IDENTIFIER = io.github.scooper4711.Pluck
 
-// The version and build number come from git (scripts/version.sh): the Pluck-iPad scheme's build pre-action
-// writes them to Version.xcconfig before every build, Product > Archive included. These are the fallbacks for a
-// build that skips the scheme.
+// The version comes from the VERSION file and the build number from the commit count (scripts/version.sh): the
+// Pluck-iPad scheme's build pre-action writes them to Version.xcconfig before every build, Product > Archive
+// included, so the App Store builds use the same numbers. These are the fallbacks for a build that skips the
+// scheme.
 MARKETING_VERSION = 0.0.0
 CURRENT_PROJECT_VERSION = 1
 #include? "Version.xcconfig"

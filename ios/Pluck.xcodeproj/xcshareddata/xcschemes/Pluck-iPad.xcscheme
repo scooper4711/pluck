@@ -3,7 +3,7 @@
    <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
       <PreActions>
          <ExecutionAction ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
-            <ActionContent title = "Version from git" scriptText = "# Writes the version and build number from git, so every build (Product &gt; Archive included) carries them.&#10;cd &quot;$PROJECT_DIR/..&quot; &amp;&amp; scripts/version.sh xcconfig &gt; ios/Version.xcconfig&#10;">
+            <ActionContent title = "Version and build number" scriptText = "# Writes the version (the VERSION file) and the build number (the commit count), so every build (Product &gt; Archive included) carries them.&#10;cd &quot;$PROJECT_DIR/..&quot; &amp;&amp; scripts/version.sh xcconfig &gt; ios/Version.xcconfig&#10;">
                <EnvironmentBuildable>
                   <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A10000000000000000000006" BuildableName = "Pluck.app" BlueprintName = "Pluck-iPad" ReferencedContainer = "container:Pluck.xcodeproj">
                   </BuildableReference>
