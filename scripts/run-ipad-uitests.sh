@@ -11,6 +11,7 @@
 #
 # IPAD_SIMULATOR    name of the simulator to use (default: a SIMULATOR_FAMILY device on the newest iOS)
 # SIMULATOR_FAMILY  iPad (the default) or iPhone
+# CI_SIMULATOR      the CI Mac's simulator.sh; /nonexistent makes a run there use a copy of its own
 # ONLY              tests to run, space-separated, such as "LayoutUITests/testInspectorInLandscape"
 set -eu
 
@@ -19,7 +20,7 @@ cd "$(dirname "$0")/.."
 SOURCE="$(scripts/ipad-simulator-id.sh)"
 [ -n "$SOURCE" ] || { echo "Running the UI tests failed: no ${SIMULATOR_FAMILY:-iPad} simulator is installed." >&2; exit 1; }
 
-CI_SIMULATOR=/usr/local/libexec/ci-slots/simulator.sh
+CI_SIMULATOR="${CI_SIMULATOR:-/usr/local/libexec/ci-slots/simulator.sh}"
 LOG="$(mktemp)"
 DEVICE=""
 [ -x "$CI_SIMULATOR" ] && DEVICE="$("$CI_SIMULATOR" checkout "$SOURCE")"

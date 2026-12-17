@@ -138,7 +138,7 @@ extension StoreScreenshots {
     private func choosePage(_ number: Int) {
         showPages()
         let row = pageRow(number)
-        for _ in 0..<12 where !row.isHittable {
+        for _ in 0..<12 where !isInReach(row) {
             let anyRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Page ")).firstMatch
             // An iPhone's rows are tall, so a swipe can carry the row past the top: go back down then.
             if row.exists, row.frame.midY < app.frame.midY {
@@ -147,9 +147,18 @@ extension StoreScreenshots {
                 anyRow.swipeUp(velocity: .slow)
             }
         }
-        XCTAssertTrue(row.isHittable, app.debugDescription)
+        XCTAssertTrue(isInReach(row), app.debugDescription)
         row.tap()
+        // A tap that missed would save a picture of every page's images.
+        let chosen = expectation(for: NSPredicate(format: "selected == true"), evaluatedWith: row)
+        wait(for: [chosen], timeout: 5)
         bringIntoView(row)
+    }
+
+    /// XCUITest calls a row under the navigator's footer hittable, though a tap there lands on the footer: go by
+    /// where the row is, too.
+    private func isInReach(_ row: XCUIElement) -> Bool {
+        row.isHittable && row.frame.midY < app.frame.maxY - Self.footerHeight
     }
 
     /// A row tapped at the foot of the list is half hidden: moves it up until all of it shows.
