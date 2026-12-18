@@ -40,16 +40,25 @@ ipad-install:
 ipad-simulator:
 	scripts/run-ipad-simulator.sh
 
-# Runs the iPad UI tests, which screenshot both orientations.
-ipad-uitests:
-	scripts/run-ipad-uitests.sh
+# Runs the iPad UI tests, which screenshot both orientations, with tabletop-kit's script (tabletop-kit#86). Its
+# header lists the settings: IPAD_SIMULATOR, ONLY (such as "LayoutUITests/testInspectorInLandscape") and CI_SIMULATOR.
+# The result bundle is ios/build/UITests.xcresult.
+UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
+UITEST_ARGS = ios/Pluck.xcodeproj Pluck-iPad PluckUITests CODE_SIGNING_ALLOWED=NO
+
+ipad-uitests: $(UITESTS)
+	$(UITESTS) $(UITEST_ARGS)
 
 # The same app in an iPhone simulator, and its UI tests there.
 iphone-simulator:
 	SIMULATOR_FAMILY=iPhone scripts/run-ipad-simulator.sh
 
-iphone-uitests:
-	SIMULATOR_FAMILY=iPhone scripts/run-ipad-uitests.sh
+iphone-uitests: $(UITESTS)
+	SIMULATOR_FAMILY=iPhone $(UITESTS) $(UITEST_ARGS)
+
+# The kit's checkout, for its scripts.
+$(UITESTS):
+	swift package resolve
 
 # Redraws Resources/AppIcon.icns and the iPad's icon from scripts/make-icon.swift.
 icon:

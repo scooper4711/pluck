@@ -49,9 +49,10 @@ jobs:
       - name: Build the app bundle
         run: scripts/build-app.sh
 
-      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the script).
+      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (tabletop-kit's
+      # run-ipad-uitests.sh).
       - name: Run the iPad UI tests
-        run: scripts/run-ipad-uitests.sh
+        run: make ipad-uitests
 
       - name: Keep the UI test results
         if: failure()
