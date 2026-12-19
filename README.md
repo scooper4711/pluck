@@ -62,8 +62,6 @@ is on. The art is public domain (see [Sample art](#sample-art)).*
 - **Get them out:** ⌘C copies (PNG and TIFF), dragging to Finder drops `.webp` files, and ⌘E or ⇧⌘E exports
   the selection or everything shown as WebP.
 - **Settings** (⌘,): WebP quality, or lossless.
-- **Updates:** Pluck tells you when a new version is released, if you like: it checks when it opens (turn that
-  off in Settings) and on Pluck › Check for Updates….
 
 ### On the iPad and iPhone
 
@@ -77,7 +75,6 @@ The iPad app, which runs on the iPhone too, reads the same images, text and stat
   or Export into a folder you choose in Files.
 - **Open from Scrollkeeper** lists the library Scrollkeeper on the iPad shares, and opens the titles it has
   downloaded. Scrollkeeper on the iPad takes no requests, so download a title there first.
-- **No updater:** the iPad app is updated by installing a newer build.
 - **On the iPhone** the images or text come first, and Back goes to the pages; choose some and tap Done. The
   commands for the images or the text are in a bar along the bottom.
 

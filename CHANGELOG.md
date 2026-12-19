@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Map Mode: pictures include the labels and icons the page paints over them, such as the names on a map
 
+### Removed
+- The Mac's Check for Updates command and its launch check: the App Store and TestFlight keep Pluck up to date
+
 ### Fixed
 - The iPhone Duo's page list has a Done button back to the images again; on the iPhone it is at the foot of the list
 
