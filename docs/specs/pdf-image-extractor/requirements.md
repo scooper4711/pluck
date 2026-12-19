@@ -68,12 +68,9 @@ image inside it for copying, dragging out, or exporting as WebP.
 - R7.2 Automated tests cover the major workflows (open, page filter,
   de-duplication, transparency, edit, copy, export), with at least 80% line and
   region coverage of PluckKit.
-- R7.3 When it opens, the app asks GitHub whether a newer version has been
-  released, and says so only when there is one. A switch in Settings turns this
-  off.
-- R7.4 Pluck › Check for Updates… checks at any time and always reports the
-  result. A newer version is downloaded to the Downloads folder only when the
-  user agrees.
+- R7.3 Removed in December 2026: the app no longer asks GitHub for a newer version
+  (pluck#86). Updates come from the App Store or TestFlight.
+- R7.4 Removed with R7.3 (Pluck › Check for Updates…).
 - R7.5 Pluck › About Pluck shows the notice Paizo's Community Use Policy
   prescribes, word for word with only the app's name filled in, the line
   "Pathfinder and Starfinder are registered trademarks and copyrights of Paizo
@@ -81,7 +78,7 @@ image inside it for copying, dragging out, or exporting as WebP.
   app with their licenses: libwebp's copyright notice and BSD license in full.
 - R7.6 The app runs in the App Sandbox, without a paid Apple developer account.
   It reads and writes only the files and folders the user opens, drops, saves
-  to or exports into, plus the Downloads folder for updates. Its first
+  to or exports into. Its first
   sandboxed launch moves the settings an earlier version kept into the sandbox.
 
 ## R8 Open from Scrollkeeper

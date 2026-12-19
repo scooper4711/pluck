@@ -6,9 +6,6 @@ struct SettingsView: View {
     @AppStorage(WebPOptions.losslessDefaultsKey) private var isLossless = false
     @AppStorage(WebPOptions.qualityDefaultsKey) private var quality = WebPOptions.defaultQuality
     @AppStorage(TextRenderOptions.obsidianCalloutsDefaultsKey) private var usesObsidianCallouts = false
-    #if !APP_STORE && os(macOS)
-    @AppStorage(AppUpdater.checksAtLaunchKey) private var checksForUpdatesAtLaunch = true
-    #endif
 
     var body: some View {
         Form {
@@ -28,25 +25,10 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            #if !APP_STORE && os(macOS)
-            updatesSection
-            #endif
         }
         .formStyle(.grouped)
         #if os(macOS)
         .frame(width: 400)
         #endif
     }
-
-    #if !APP_STORE && os(macOS)
-    private var updatesSection: some View {
-        Section("Updates") {
-            Toggle("Check for updates when Pluck opens", isOn: $checksForUpdatesAtLaunch)
-            Text("Pluck asks GitHub whether a newer version has been released, and tells you only when there "
-                 + "is one. Pluck › Check for Updates… checks at any time.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-        }
-    }
-    #endif
 }

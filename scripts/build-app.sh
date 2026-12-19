@@ -8,8 +8,7 @@
 # TEAM_ID    the team that owns the App Group (default: read from the Developer ID certificate)
 # SIGNING_IDENTITY  passed to scripts/sign-app.sh; "-" signs ad hoc, without the App Group
 # BUILD_NUMBER  CFBundleVersion, which must increase with every App Store upload (default: scripts/version.sh build)
-# CHANNEL    "appstore" builds the Mac App Store package, build/appstore/Pluck.pkg, from the same sources, compiled
-#            with -DAPP_STORE so the updater is left out; needs TEAM_ID and the variables of tabletop-kit's
+# CHANNEL    "appstore" builds the Mac App Store package, build/appstore/Pluck.pkg, from the same sources; needs TEAM_ID and the variables of tabletop-kit's
 #            scripts/package-appstore.sh (PACKAGER names another copy; TRIAL=1 checks it without them)
 set -euo pipefail
 
@@ -19,16 +18,13 @@ BUILD_NUMBER="${BUILD_NUMBER:-$(scripts/version.sh build)}"
 APP="build/Pluck.app"
 EXECUTABLE="Pluck"
 
-SWIFT_FLAGS=()
-[[ "${CHANNEL:-}" == "appstore" ]] && SWIFT_FLAGS=(-Xswiftc -DAPP_STORE)
-
 if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-    swift build -c release ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"} --product "$EXECUTABLE" --arch arm64 --arch x86_64
+    swift build -c release --product "$EXECUTABLE" --arch arm64 --arch x86_64
     # Asked rather than assumed: newer SwiftPM moved universal builds out of .build/apple, and a copy left
     # there by an older toolchain would otherwise be bundled instead.
     BINARY="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/$EXECUTABLE"
 else
-    swift build -c release ${SWIFT_FLAGS[@]+"${SWIFT_FLAGS[@]}"} --product "$EXECUTABLE"
+    swift build -c release --product "$EXECUTABLE"
     BINARY="$(swift build -c release --show-bin-path)/$EXECUTABLE"
 fi
 
@@ -59,10 +55,6 @@ else
     cp Resources/Pluck.entitlements "$ENTITLEMENTS"
     /usr/libexec/PlistBuddy -c "Delete :com.apple.security.application-groups" "$ENTITLEMENTS"
 fi
-if [[ "${CHANNEL:-}" == "appstore" ]]; then
-    # Only the updater saves into Downloads, and the App Store build has none (review asks what each is for).
-    /usr/libexec/PlistBuddy -c "Delete :com.apple.security.files.downloads.read-write" "$ENTITLEMENTS"
-fi
 # From Xcode 27, swift build marks the binary with the deployment target where the SDK belongs, and macOS then gives
 # the app the old look (tabletop-kit#109). Found beside the package, like the packager below; before signing.
 .build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
@@ -70,12 +62,6 @@ scripts/sign-app.sh "$APP" "$ENTITLEMENTS"
 echo "Built $APP ($VERSION, build $BUILD_NUMBER)"
 
 if [[ "${CHANNEL:-}" == "appstore" ]]; then
-    # The App Store build must not update itself (guideline 2.4.5(vii)).
-    # grep reads the binary itself: piped from strings, grep -q leaving early fails the pipeline under pipefail.
-    if grep -q -a -E "AppUpdater|api\.github\.com" "$APP/Contents/MacOS/$EXECUTABLE"; then
-        echo "The App Store build still contains the updater." >&2
-        exit 1
-    fi
     # Found beside the package after "swift package resolve", so the script follows the dependency pin.
     "${PACKAGER:-.build/checkouts/tabletop-kit/scripts/package-appstore.sh}" "$APP" "$ENTITLEMENTS" \
         io.github.scooper4711.Pluck

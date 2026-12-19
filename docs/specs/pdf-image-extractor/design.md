@@ -12,9 +12,8 @@ A Swift package with four targets (the iPad app built from them is in the `ipad-
 | `PluckKitTests` | Swift Testing suite driving `PluckKit` against PDFs it writes by hand. |
 
 `scripts/build-app.sh` builds the release binary and assembles `build/Pluck.app`, signed with
-`Resources/Pluck.entitlements` (R7.6): the App Sandbox, network client (GitHub's update check, and WebKit, whose web
-content process won't start without it), read-write access to files the user picks, the Downloads folder for
-updates, and the Tableside Toolkit's App Group (`TEAM_ID.io.github.scooper4711.tableside`, R8.5), into which the
+`Resources/Pluck.entitlements` (R7.6): the App Sandbox, network client (WebKit, whose web
+content process won't start without it), read-write access to files the user picks, and the Tableside Toolkit's App Group (`TEAM_ID.io.github.scooper4711.tableside`, R8.5), into which the
 script puts the team of the Developer ID certificate (or `TEAM_ID`), leaving it out of an ad hoc build. `Resources/container-migration.plist` goes into the bundle; on the first sandboxed launch macOS moves the
 preferences into the container.
 
@@ -115,17 +114,6 @@ the system list updates late.
 `NavigationSplitView`: a SwiftUI `List` of pages (multi-select) and an
 `NSCollectionView` grid. The grid is AppKit because it provides rubber-band
 selection and multi-item drag with file promises.
-
-## Updates
-
-`PluckKit/Updates`: `AppUpdater` asks GitHub's `releases/latest` for the
-repository, compares the tag with the bundle version (`AppVersion`, number by
-number) and offers the release's `.dmg`. A 404, which GitHub answers before the
-first release, counts as up to date. Builds without a version (0.0.0) skip the
-launch check, which would otherwise always find an update. The app shows results
-in app-modal alerts (`UpdateAlerts`), so they appear once however many windows
-are open; the launch check follows the user default `checksForUpdatesAtLaunch`,
-on unless turned off in Settings.
 
 ## Preview
 
