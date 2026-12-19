@@ -1,0 +1,92 @@
+# Runs the iPhone UI tests every night, and by hand (#35). CI runs the iPad UI tests on every push; the iPhone
+# layout (PhoneLayoutUITests skips on an iPad) is tested here, once a night, on a simulator of the run's own, so the
+# self-hosted runner's pooled CI simulator is left to the other apps' CI.
+#
+# The first app with a nightly UI run. When a second app wants one, it becomes one reusable workflow in
+# tabletop-kit: ask the kit's owner rather than copying this file.
+name: iPhone UI tests
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+  # A change to this file runs it once in its own pull request.
+  pull_request:
+    paths: [.github/workflows/iphone-uitests.yml]
+
+permissions:
+  contents: read
+  actions: read # to find the last nightly's commit
+
+concurrency:
+  group: iphone-uitests
+  cancel-in-progress: false
+
+jobs:
+  iphone-uitests:
+    name: UI tests (iPhone)
+    # Pull requests from forks stay on GitHub's machines, since this is a public repository and a self-hosted runner
+    # would run a stranger's code.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-26' || 'mac-mini' }}
+    timeout-minutes: 45
+    env:
+      SIMULATOR_NAME: Pluck nightly iPhone ${{ github.run_id }}
+    steps:
+      # A test that breaks would otherwise fail again every night on the same commit.
+      - name: Stop when main hasn't moved since the last nightly
+        id: moved
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # curl and the system's Python, which every Mac has; gh may not be installed on the self-hosted runner.
+        run: |
+          runs="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/iphone-uitests.yml/runs"
+          last="$(curl -fsSL -A "Pluck-CI (Tableside Toolkit; +https://www.tablesidetoolkit.com)" \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$runs?event=schedule&status=completed&per_page=20" \
+            | /usr/bin/python3 -c '
+          import json, sys
+          # A canceled nightly never tested its commit, so only a pass or a failure counts.
+          tested = [run for run in json.load(sys.stdin)["workflow_runs"] if run["conclusion"] in ("success", "failure")]
+          print(tested[0]["head_sha"] if tested else "")')" || last="" # When GitHub doesn't answer, test anyway.
+          if [ "$last" = "$GITHUB_SHA" ]; then
+            echo "main is at $GITHUB_SHA, as on the last nightly: nothing new to test."
+            echo "unchanged=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.moved.outputs.unchanged != 'true'
+        with:
+          # The scheme's pre-action runs scripts/version.sh, which counts every commit for the build number.
+          fetch-depth: 0
+
+      - name: Fetch the packages
+        if: steps.moved.outputs.unchanged != 'true'
+        run: swift package resolve
+
+      # Simulators belong to each user, so the runner's account may have no iPhone: make one from the runtime.
+      # Change the runtime with the Xcode CI's Macs test on (tabletop-kit#140), as in appstore.yml.
+      - name: Make an iPhone simulator
+        if: steps.moved.outputs.unchanged != 'true'
+        run: |
+          udid="$(xcrun simctl create "$SIMULATOR_NAME" com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro \
+            com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+          echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
+
+      - name: Run the iPhone UI tests
+        if: steps.moved.outputs.unchanged != 'true'
+        env:
+          SIMULATOR_COPY: "1"
+        run: IPAD_SIMULATOR="$SIMULATOR_NAME" make iphone-uitests
+
+      - name: Keep the UI test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iphone-ui-test-results
+          path: ios/build/UITests.xcresult
+          retention-days: 7
+
+      - name: Delete the iPhone simulator
+        if: always() && env.SIMULATOR_UDID != ''
+        run: xcrun simctl delete "$SIMULATOR_UDID"
