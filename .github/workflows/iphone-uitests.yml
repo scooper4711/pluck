@@ -43,11 +43,12 @@ jobs:
           runs="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/iphone-uitests.yml/runs"
           last="$(curl -fsSL -A "Pluck-CI (Tableside Toolkit; +https://www.tablesidetoolkit.com)" \
             -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$runs?event=schedule&status=completed&per_page=1" \
+            "$runs?event=schedule&status=completed&per_page=20" \
             | /usr/bin/python3 -c '
           import json, sys
-          runs = json.load(sys.stdin)["workflow_runs"]
-          print(runs[0]["head_sha"] if runs else "")')" || last="" # When GitHub doesn't answer, test anyway.
+          # A canceled nightly never tested its commit, so only a pass or a failure counts.
+          tested = [run for run in json.load(sys.stdin)["workflow_runs"] if run["conclusion"] in ("success", "failure")]
+          print(tested[0]["head_sha"] if tested else "")')" || last="" # When GitHub doesn't answer, test anyway.
           if [ "$last" = "$GITHUB_SHA" ]; then
             echo "main is at $GITHUB_SHA, as on the last nightly: nothing new to test."
             echo "unchanged=true" >> "$GITHUB_OUTPUT"
