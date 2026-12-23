@@ -21,6 +21,12 @@ struct TextPage {
     static let rightColumn: CGFloat = 330
     static let leading: CGFloat = 12
 
+    /// Stores the page turned: `/Rotate` in degrees, everything drawn so that it reads upright once a viewer turns it,
+    /// and a corner that isn't at zero.
+    var rotation = 0
+    /// Draws as on a page that isn't turned, whatever `rotation` says: a viewer then shows the text sideways.
+    var ignoresRotationWhenDrawing = false
+
     private var content = ""
     /// Form fields as widget dictionaries, without the page reference.
     private var fields: [String] = []
@@ -61,10 +67,11 @@ struct TextPage {
     /// Adds a text field filled in with `value`, measuring `frame` from the top of the page.
     /// `entries` adds to or overrides the widget's dictionary: flags, alignment, appearance.
     mutating func field(_ value: String, in frame: CGRect, entries: String = "/DA (/Helv 10 Tf 0 g)") {
-        let bottom = Self.size.height - frame.maxY
+        let rect = CGRect(x: frame.minX, y: Self.size.height - frame.maxY, width: frame.width, height: frame.height)
+            .applying(drawing)
         fields.append("""
             << /Type /Annot /Subtype /Widget /FT /Tx /F 4 /T (field\(fields.count)) /V (\(value)) \
-            /Rect [\(frame.minX) \(bottom) \(frame.maxX) \(bottom + frame.height)] \(entries) >>
+            /Rect [\(rect.minX) \(rect.minY) \(rect.maxX) \(rect.maxY)] \(entries) >>
             """)
     }
 
@@ -73,10 +80,30 @@ struct TextPage {
             .map { "/\($0.resourceName) << /Type /Font /Subtype /Type1 /BaseFont /\($0.rawValue) >>" }
             .joined(separator: " ")
         builder.addPage(
-            resources: "/Font << \(fonts) >>", content: Data(content.utf8),
+            resources: "/Font << \(fonts) >>", content: Data("\(drawingCommand)\(content)".utf8),
             options: PDFBuilder.PageOptions(
-                mediaBox: "0 0 \(Int(Self.size.width)) \(Int(Self.size.height))",
-                annotations: fields.map(builder.addFormField)))
+                mediaBox: mediaBox, rotation: rotation, annotations: fields.map(builder.addFormField)))
+    }
+
+    /// From the upright page to the page as it is stored.
+    private var drawing: CGAffineTransform {
+        let (width, height) = (Self.size.width, Self.size.height)
+        return switch ignoresRotationWhenDrawing ? 0 : rotation {
+        case 90: CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: 30 + height, ty: 50)
+        case 180: CGAffineTransform(a: -1, b: 0, c: 0, d: -1, tx: 30 + width, ty: 50 + height)
+        case 270: CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 30, ty: 50 + width)
+        default: .identity
+        }
+    }
+
+    private var drawingCommand: String {
+        let matrix = drawing
+        return "\(matrix.a) \(matrix.b) \(matrix.c) \(matrix.d) \(matrix.tx) \(matrix.ty) cm\n"
+    }
+
+    private var mediaBox: String {
+        let box = CGRect(origin: .zero, size: Self.size).applying(drawing)
+        return "\(Int(box.minX)) \(Int(box.minY)) \(Int(box.maxX)) \(Int(box.maxY))"
     }
 
     /// Builds a PDF from the pages and extracts each page's blocks.

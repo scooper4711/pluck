@@ -75,9 +75,9 @@ public final class PDFTextSource: @unchecked Sendable {
         let fonts = PageFontReader(graphicsPage)
         let graphics = fonts.graphics
         let reader = PageTextReader(page: page, fonts: fonts)
-        let fields = FormFieldReader(page: page, readingRect: reader.readingRect)
+        let fields = FormFieldReader(page: page, upright: fonts.upright, readingRect: reader.readingRect)
         let content = PageContent(
-            size: page.bounds(for: .cropBox).size, fragments: reader.fragments(), fieldValues: fields.fragments(),
+            size: reader.pageSize, fragments: reader.fragments(), fieldValues: fields.fragments(),
             panels: (graphics.panels + graphics.images).map(reader.readingRect),
             images: graphics.images.map(reader.readingRect), rules: graphics.rules.map(reader.readingRect))
         contents[index] = content

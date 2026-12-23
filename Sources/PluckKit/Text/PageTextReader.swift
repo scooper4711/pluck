@@ -17,15 +17,19 @@ struct PageTextReader {
     let page: PDFPage
     let fonts: PageFontReader
 
+    /// The crop box as a viewer shows it: the kit's upright coordinates.
     private let cropBox: CGRect
 
     init(page: PDFPage, fonts: PageFontReader) {
         self.page = page
         self.fonts = fonts
-        cropBox = page.bounds(for: .cropBox)
+        cropBox = page.bounds(for: .cropBox).applying(fonts.upright)
     }
 
-    /// Converts a rectangle from PDF page coordinates to reading coordinates.
+    var pageSize: CGSize { cropBox.size }
+
+    /// Converts a rectangle from upright page coordinates, as `PageFontReader.graphics` has them, to reading
+    /// coordinates.
     func readingRect(_ rect: CGRect) -> CGRect {
         CGRect(x: rect.minX - cropBox.minX, y: cropBox.maxY - rect.maxY, width: rect.width, height: rect.height)
     }
@@ -41,8 +45,8 @@ struct PageTextReader {
             let text = string.substring(with: range)
             if text.unicodeScalars.allSatisfy(CharacterSet.newlines.contains) {
                 builder.endFragment()
-            } else if let box = page.selection(for: range)?.bounds(for: page), isSensible(box),
-                      let frame = overprints.admitted(box) {
+            } else if let box = page.selection(for: range)?.bounds(for: page).applying(fonts.upright),
+                      isSensible(box), let frame = overprints.admitted(box) {
                 add(text, frame: frame, to: &builder)
             }
         }
@@ -57,7 +61,9 @@ struct PageTextReader {
     }
 
     private func add(_ text: String, frame: CGRect, to builder: inout FragmentBuilder) {
-        let style = fonts.font(at: frame).map(CharacterStyle.init) ?? fallbackStyle(for: frame)
+        // The kit takes a box as PDFKit gives it, in the page's own coordinates.
+        let box = frame.applying(fonts.upright.inverted())
+        let style = fonts.font(at: box).map(CharacterStyle.init) ?? fallbackStyle(for: frame)
         guard style.size >= Self.minimumSize else { return }
         builder.add(StyledCharacter(text: text, style: style), frame: readingRect(frame))
     }

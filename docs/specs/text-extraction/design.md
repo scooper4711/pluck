@@ -7,9 +7,13 @@ read-only text view.
 
 1. **`PageFontReader`**, from tabletop-kit's `PageFonts`, walks the content
    stream tracking the graphics and text state. It does not decode text. It
-   reports, in page coordinates, each shown string's font and baseline extent
+   reports, in upright coordinates, each shown string's font and baseline extent
    (`FontSpan`, using the font's own glyph widths), filled or outlined shapes
    (`panels`), image placements, and thin horizontal `rules`.
+   Upright means turned so that the text reads left to right: on a page with
+   a `/Rotate` the reader chooses, and its `upright` says how. Everything of
+   PDFKit's (character boxes, form fields, the crop box and so the page size)
+   is turned with it; the page's own rotation is never used for text.
 2. **`PageTextReader`** takes characters and their boxes from PDFKit, gives
    each the font of the span its box sits on, and groups them into
    `TextFragment`s: runs on one baseline with no wide gap. PDFKit alone is not
