@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PageFonts
 import PDFKit
 
 /// Extracts structured text from one PDF. Safe to call from any thread; calls are serialized.
@@ -71,8 +72,9 @@ public final class PDFTextSource: @unchecked Sendable {
         if let known = contents[index] { return known }
         guard let page = document.page(at: index), let graphicsPage = graphicsDocument.page(at: index + 1)
         else { return nil }
-        let graphics = PDFContentInterpreter.graphics(of: graphicsPage)
-        let reader = PageTextReader(page: page, graphics: graphics)
+        let fonts = PageFontReader(graphicsPage)
+        let graphics = fonts.graphics
+        let reader = PageTextReader(page: page, fonts: fonts)
         let fields = FormFieldReader(page: page, readingRect: reader.readingRect)
         let content = PageContent(
             size: page.bounds(for: .cropBox).size, fragments: reader.fragments(), fieldValues: fields.fragments(),

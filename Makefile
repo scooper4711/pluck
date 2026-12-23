@@ -46,18 +46,19 @@ ipad-simulator:
 UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
 UITEST_ARGS = ios/Pluck.xcodeproj Pluck-iPad PluckUITests CODE_SIGNING_ALLOWED=NO
 
-ipad-uitests: $(UITESTS)
+ipad-uitests: kit-scripts
 	$(UITESTS) $(UITEST_ARGS)
 
 # The same app in an iPhone simulator, and its UI tests there.
 iphone-simulator:
 	SIMULATOR_FAMILY=iPhone scripts/run-ipad-simulator.sh
 
-iphone-uitests: $(UITESTS)
+iphone-uitests: kit-scripts
 	SIMULATOR_FAMILY=iPhone $(UITESTS) $(UITEST_ARGS)
 
-# The kit's checkout, for its scripts.
-$(UITESTS):
+# Checks out the kit release Package.swift asks for, for its scripts: an old .build would run an older kit's.
+.PHONY: kit-scripts
+kit-scripts:
 	swift package resolve
 
 # Redraws Resources/AppIcon.icns and the iPad's icon from scripts/make-icon.swift.
@@ -67,7 +68,7 @@ icon:
 # Archives the app for the App Store and exports build/ipad/export/*.ipa, versioned from git. Upload it with
 # `make testflight`.
 .PHONY: ipad-archive testflight
-ipad-archive:
+ipad-archive: kit-scripts
 	.build/checkouts/tabletop-kit/scripts/archive-ios.sh ios/Pluck.xcodeproj Pluck-iPad build/ipad
 
 # Uploads the newest build (the .ipa from ipad-archive or the .pkg from appstore) to TestFlight, with this release's
@@ -75,7 +76,7 @@ ipad-archive:
 TABLESIDE_STORE ?= ../tableside-store
 TESTFLIGHT_NOTES = $(TABLESIDE_STORE)/pluck/testflight/what-to-test.txt
 TESTFLIGHT_BUILD ?= $(shell ls -t build/ipad/export/*.ipa build/appstore/*.pkg 2>/dev/null | head -n 1)
-testflight:
+testflight: kit-scripts
 	@test -f "$(TESTFLIGHT_NOTES)" || { echo "testflight failed: $(TESTFLIGHT_NOTES) not found; set TABLESIDE_STORE"; exit 1; }
 	@test -n "$(TESTFLIGHT_BUILD)" || { echo "testflight failed: no build; run make ipad-archive or make appstore"; exit 1; }
 	.build/checkouts/tabletop-kit/scripts/testflight.sh io.github.scooper4711.Pluck "$(TESTFLIGHT_BUILD)" "$(TESTFLIGHT_NOTES)"

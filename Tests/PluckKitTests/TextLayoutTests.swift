@@ -122,6 +122,15 @@ struct TextLayoutTests {
         ])])
     }
 
+    @Test("A space set in another font doesn't split the bold words around it")
+    func plainSpaceBetweenBoldWords() throws {
+        let blocks = try Page.blocks { page in
+            page.line([("Other", .bold), (" ", .regular), ("Abilities", .bold), (" ", .regular), ("walking", .regular)],
+                      x: Page.leftColumn, top: 100)
+        }
+        #expect(blocks == [.paragraph([TextRun("Other Abilities", isBold: true), TextRun(" walking")])])
+    }
+
     @Test("A bold lead-in after a finished line starts a new paragraph")
     func boldLeadIn() throws {
         let blocks = try Page.blocks { page in

@@ -5,16 +5,18 @@ read-only text view.
 
 ## Pipeline, per page
 
-1. **`PDFContentInterpreter`** walks the content stream tracking the graphics
-   and text state. It does not decode text. It reports, in page coordinates,
-   each shown string's font and baseline extent (`FontSpan`, using the font's
-   own glyph widths in `PDFFontMetrics`), filled or outlined shapes
+1. **`PageFontReader`**, from tabletop-kit's `PageFonts`, walks the content
+   stream tracking the graphics and text state. It does not decode text. It
+   reports, in page coordinates, each shown string's font and baseline extent
+   (`FontSpan`, using the font's own glyph widths), filled or outlined shapes
    (`panels`), image placements, and thin horizontal `rules`.
 2. **`PageTextReader`** takes characters and their boxes from PDFKit, gives
    each the font of the span its box sits on, and groups them into
    `TextFragment`s: runs on one baseline with no wide gap. PDFKit alone is not
    enough: it substitutes fonts it does not have, losing bold and italic, and
    its `attributedString` hangs on some pages, so it is never asked for one.
+   A space between two characters in the same font takes that font, whichever
+   one the PDF set it in, so that a bold name of two words stays one run.
 3. **`BoxFinder`** assigns fragments to boxes. Candidates are panels and
    images (sidebars) and the area between two matching rules (callouts). Text
    must lie wholly inside and fill the candidate, which separates a sidebar's
