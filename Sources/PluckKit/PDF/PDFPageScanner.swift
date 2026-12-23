@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PDFObjects
 
 /// One painting of an image by a page's content.
 struct PDFImageOccurrence {

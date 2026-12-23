@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PDFObjects
 
 /// The appearance streams that draw a page's annotations. Filled-in form fields keep their
 /// text and pictures here, outside the page's own content stream.

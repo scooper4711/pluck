@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/SDWebImage/libwebp-Xcode.git", from: "1.5.0"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.55.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.59.0")
     ],
     targets: [
         .target(
@@ -20,6 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "libwebp", package: "libwebp-Xcode"),
                 .product(name: "PageFonts", package: "tabletop-kit"),
+                .product(name: "PDFObjects", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ]
         ),

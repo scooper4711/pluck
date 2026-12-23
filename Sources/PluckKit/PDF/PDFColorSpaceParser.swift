@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PDFObjects
 
 /// A PDF color space translated to Core Graphics.
 struct PDFColorSpace {
