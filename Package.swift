@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/SDWebImage/libwebp-Xcode.git", from: "1.5.0"),
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.52.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.55.0")
     ],
     targets: [
         .target(

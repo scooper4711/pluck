@@ -23,7 +23,9 @@ struct FormFieldReader {
     private static let hiddenFlags = 1 << 1 | 1 << 5
 
     let page: PDFPage
-    /// Converts a rectangle from PDF page coordinates to reading coordinates.
+    /// Turns the page's own coordinates, which its fields are in, into upright ones.
+    let upright: CGAffineTransform
+    /// Converts a rectangle from upright page coordinates to reading coordinates.
     let readingRect: (CGRect) -> CGRect
 
     func fragments() -> [TextFragment] {
@@ -41,25 +43,26 @@ struct FormFieldReader {
     private func fragments(of field: PDFAnnotation) -> [TextFragment] {
         let font = field.font ?? Self.defaultFont
         let style = Self.style(of: font)
-        let lines = lines(of: field, font: font)
+        let bounds = field.bounds.applying(upright)
+        let lines = lines(of: field, font: font, width: bounds.width)
         let lineHeight = font.pointSize * Self.lineHeightFactor
         let firstTop = field.isMultiline
-            ? field.bounds.maxY - Self.padding
-            : field.bounds.midY + lineHeight / 2
+            ? bounds.maxY - Self.padding
+            : bounds.midY + lineHeight / 2
         return lines.enumerated().map { index, line in
             let width = Self.width(of: line, in: font)
+            let start = Self.lineStart(width: width, in: bounds, alignment: field.alignment)
             let frame = CGRect(
-                x: Self.lineStart(width: width, in: field), y: firstTop - CGFloat(index + 1) * lineHeight,
-                width: width, height: lineHeight)
+                x: start, y: firstTop - CGFloat(index + 1) * lineHeight, width: width, height: lineHeight)
             return TextFragment(
                 frame: readingRect(frame), characters: line.map { StyledCharacter(text: String($0), style: style) })
         }
     }
 
-    private func lines(of field: PDFAnnotation, font: PlatformFont) -> [String] {
+    private func lines(of field: PDFAnnotation, font: PlatformFont, width: CGFloat) -> [String] {
         let value = field.widgetStringValue ?? ""
         guard field.isMultiline else { return [value.replacingOccurrences(of: "\n", with: " ")] }
-        let available = field.bounds.width - Self.padding * 2
+        let available = width - Self.padding * 2
         return value.components(separatedBy: .newlines)
             .flatMap { Self.wrap($0, toWidth: available, in: font) }
             .filter { !$0.isEmpty }
@@ -82,11 +85,11 @@ struct FormFieldReader {
         return lines
     }
 
-    private static func lineStart(width: CGFloat, in field: PDFAnnotation) -> CGFloat {
-        switch field.alignment {
-        case .center: field.bounds.midX - width / 2
-        case .right: field.bounds.maxX - padding - width
-        default: field.bounds.minX + padding
+    private static func lineStart(width: CGFloat, in bounds: CGRect, alignment: NSTextAlignment) -> CGFloat {
+        switch alignment {
+        case .center: bounds.midX - width / 2
+        case .right: bounds.maxX - padding - width
+        default: bounds.minX + padding
         }
     }
 
