@@ -103,6 +103,7 @@ struct DocumentProfile {
     private static let gridSize: CGFloat = 6
     /// A cover can be a few points narrower or taller than the other pages, which puts a line repeated on it a point
     /// or so off, maybe across a line of the grid. Only between such pages is a place this far off still the same.
+    /// The two belong together: a centered line moves by half the difference in width. Don't raise one alone.
     private static let placeTolerance: CGFloat = 2
     private static let sizeTolerance: CGFloat = 4
     private static let minimumRepeats = 3
@@ -146,7 +147,8 @@ struct DocumentProfile {
         self.compounds = compounds
         body = weights.max { $0.value < $1.value }?.key ?? BodyStyle(family: "", size: 10)
         let threshold = max(Self.minimumRepeats, sample.count * 3 / 10)
-        let runningKeys = Set(repeats.filter { $0.value >= threshold }.keys)
+        let repeatedKeys = Set(repeats.filter { $0.value >= threshold }.keys)
+        let runningKeys = repeatedKeys.subtracting(Self.labelKeys(among: repeatedKeys, in: sample))
         self.runningKeys = runningKeys
         var runningPlaces: [String: [Place]] = [:]
         for page in sample {
@@ -158,9 +160,24 @@ struct DocumentProfile {
         self.runningPlaces = runningPlaces
     }
 
+    /// The repeated lines at the sides of the pages that are labels in a form, and so are content.
+    private static func labelKeys(among repeatedKeys: Set<String>, in sample: [PageContent]) -> Set<String> {
+        var labels = RowLabels()
+        for page in sample {
+            for fragment in page.fragments where !isAtTopOrBottom(fragment.frame, of: page.size) {
+                let key = key(for: fragment)
+                guard repeatedKeys.contains(key), isAtSide(fragment.frame, of: page.size) else { continue }
+                labels.add(fragment, key: key, on: page)
+            }
+        }
+        return labels.keys
+    }
+
     /// True for headers, footers and page numbers, which are not part of the page's text.
     func isRunningElement(_ fragment: TextFragment, on pageSize: CGSize) -> Bool {
-        if isRepeated(fragment, on: pageSize), Self.isInMargin(fragment.frame, of: pageSize) { return true }
+        let frame = fragment.frame
+        let isInMargin = Self.isAtTopOrBottom(frame, of: pageSize) || Self.isAtSide(frame, of: pageSize)
+        if isInMargin, isRepeated(fragment, on: pageSize) { return true }
         let isNumber = fragment.text.count <= 4 && fragment.text.allSatisfy(\.isNumber)
         let margin = pageSize.height * pageNumberMargin
         return isNumber && (fragment.frame.maxY < margin || fragment.frame.minY > pageSize.height - margin)
@@ -174,9 +191,12 @@ struct DocumentProfile {
 
     /// Headers, footers and side tabs sit at the edges of the page. Text repeated from page to
     /// page inside the text area, such as a sidebar that recurs with every encounter, is content.
-    private static func isInMargin(_ frame: CGRect, of pageSize: CGSize) -> Bool {
+    private static func isAtTopOrBottom(_ frame: CGRect, of pageSize: CGSize) -> Bool {
         frame.maxY < pageSize.height * 0.13 || frame.minY > pageSize.height * 0.9
-            || frame.maxX < pageSize.width * 0.16 || frame.minX > pageSize.width * 0.84
+    }
+
+    private static func isAtSide(_ frame: CGRect, of pageSize: CGSize) -> Bool {
+        frame.maxX < pageSize.width * 0.16 || frame.minX > pageSize.width * 0.84
     }
 
     /// Words written with an internal hyphen, such as "mosquito-free".

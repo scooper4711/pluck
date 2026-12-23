@@ -156,6 +156,59 @@ struct TextBoxTests {
         }
     }
 
+    @Test("The labels of a form that repeats on several pages are kept")
+    func repeatedFormLabels() throws {
+        let sheets = [(name: "Ogre", move: "9", armor: "17", agility: "low"),
+                      (name: "Wolf", move: "14", armor: "15", agility: "high"),
+                      (name: "Bandit", move: "10", armor: "18", agility: "fair"),
+                      (name: "Harpy", move: "12", armor: "16", agility: "good")]
+        let pages = sheets.map { sheet in
+            var page = Page()
+            page.line("The \(sheet.name) fights here", x: 200, top: 130)
+            // As a form does it: the labels first, the values later. Drawn in turn, PDFKit gives them as one line.
+            for (row, label) in ["Move", "Armor", "Agility"].enumerated() {
+                page.line(label, x: 30, top: 300 + CGFloat(row) * 40)
+            }
+            for (row, value) in [sheet.move, sheet.armor, sheet.agility].enumerated() {
+                page.line(value, x: 130, top: 300 + CGFloat(row) * 40)
+            }
+            return page
+        }
+        for (blocks, sheet) in zip(try Page.blocks(of: pages), sheets) {
+            #expect(blocks.map(\.summary) == [
+                "p:Move", "p:Armor", "p:Agility", "p:The \(sheet.name) fights here",
+                "p:\(sheet.move)", "p:\(sheet.armor)", "p:\(sheet.agility)"
+            ])
+        }
+    }
+
+    /// The body text lines up with the tab on two of the four pages, as it does by chance in a book.
+    @Test("A side tab is left out, also where the page's text is on its baseline", arguments: [30, 540])
+    func sideTab(x: CGFloat) throws {
+        let pages = (0..<4).map { index in
+            var page = Page()
+            page.lines(["The road winds on through", "the hills until nightfall"], x: 200, top: index < 2 ? 300 : 305)
+            page.line("Spells", x: x, top: 300)
+            return page
+        }
+        for blocks in try Page.blocks(of: pages) {
+            #expect(blocks.map(\.summary) == ["p:The road winds on through the hills until nightfall"])
+        }
+    }
+
+    @Test("A line that is only beside itself, as on a sheet of cards, is left out")
+    func repeatedLineBesideItself() throws {
+        let pages = (0..<4).map { _ in
+            var page = Page()
+            page.lines(["The road winds on through", "the hills until nightfall"], x: 200, top: 300)
+            for x: CGFloat in [10, 524] { page.line("(c) A. Player", x: x, top: 500) }
+            return page
+        }
+        for blocks in try Page.blocks(of: pages) {
+            #expect(blocks.map(\.summary) == ["p:The road winds on through the hills until nightfall"])
+        }
+    }
+
     @Test("A sidebar that recurs in the same place on several pages is content, not a running header")
     func recurringSidebar() throws {
         let words = ["Alpha", "Bravo", "Charlie", "Delta"]
