@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import PageFonts
 import PDFKit
 
 /// Reads a page's characters and positions from PDFKit, gives each its real font from the
@@ -14,16 +15,14 @@ struct PageTextReader {
     private static let gapFactor: CGFloat = 0.7
 
     let page: PDFPage
-    let graphics: PageGraphics
+    let fonts: PageFontReader
 
     private let cropBox: CGRect
-    private let spanIndex: FontSpanIndex
 
-    init(page: PDFPage, graphics: PageGraphics) {
+    init(page: PDFPage, fonts: PageFontReader) {
         self.page = page
-        self.graphics = graphics
+        self.fonts = fonts
         cropBox = page.bounds(for: .cropBox)
-        spanIndex = FontSpanIndex(graphics.fontSpans)
     }
 
     /// Converts a rectangle from PDF page coordinates to reading coordinates.
@@ -34,7 +33,7 @@ struct PageTextReader {
     func fragments() -> [TextFragment] {
         guard let string = page.string as NSString? else { return [] }
         var builder = FragmentBuilder(gapFactor: Self.gapFactor)
-        var overprints = OverprintedSpans(graphics.fontSpans)
+        var overprints = OverprintedSpans(fonts.graphics.fontSpans)
         var index = 0
         while index < string.length {
             let range = string.rangeOfComposedCharacterSequence(at: index)
@@ -58,7 +57,7 @@ struct PageTextReader {
     }
 
     private func add(_ text: String, frame: CGRect, to builder: inout FragmentBuilder) {
-        let style = spanIndex.style(at: frame) ?? fallbackStyle(for: frame)
+        let style = fonts.font(at: frame).map(CharacterStyle.init) ?? fallbackStyle(for: frame)
         guard style.size >= Self.minimumSize else { return }
         builder.add(StyledCharacter(text: text, style: style), frame: readingRect(frame))
     }
@@ -67,6 +66,12 @@ struct PageTextReader {
     /// PDFKit's own styled text is not consulted: building it hangs on some pages.
     private func fallbackStyle(for frame: CGRect) -> CharacterStyle {
         CharacterStyle(fontName: "", size: frame.height / Self.lineHeightFactor, isBold: false, isItalic: false)
+    }
+}
+
+private extension CharacterStyle {
+    init(_ span: FontSpan) {
+        self.init(fontName: span.fontName, size: span.size, isBold: span.isBold, isItalic: span.isItalic)
     }
 }
 
@@ -128,38 +133,6 @@ private struct OverprintedSpans {
         return first.fontName == second.fontName && abs(first.size - second.size) < 0.1
             && abs(first.start.x - second.start.x) <= tolerance && abs(first.start.y - second.start.y) <= tolerance
             && abs(first.end.x - second.end.x) <= tolerance && second.end.x - second.start.x > second.size
-    }
-}
-
-/// Finds the font span under a character quickly, by bucketing spans on their baseline.
-private struct FontSpanIndex {
-    private var spansByBaseline: [Int: [FontSpan]] = [:]
-
-    init(_ spans: [FontSpan]) {
-        for span in spans where span.isHorizontal {
-            spansByBaseline[Int(span.start.y.rounded(.down)), default: []].append(span)
-        }
-    }
-
-    /// The style of the span whose baseline runs through the character's box (page coordinates).
-    func style(at frame: CGRect) -> CharacterStyle? {
-        let expectedBaseline = frame.minY + frame.height * 0.2
-        var best: (span: FontSpan, distance: CGFloat)?
-        for bucket in Int(frame.minY.rounded(.down)) - 1...Int(frame.maxY.rounded(.up)) {
-            for span in spansByBaseline[bucket] ?? [] where covers(span, frame) {
-                let distance = abs(span.start.y - expectedBaseline)
-                if distance < best?.distance ?? .infinity { best = (span, distance) }
-            }
-        }
-        return best.map {
-            CharacterStyle(fontName: $0.span.fontName, size: $0.span.size, isBold: $0.span.isBold,
-                           isItalic: $0.span.isItalic)
-        }
-    }
-
-    private func covers(_ span: FontSpan, _ frame: CGRect) -> Bool {
-        span.start.y >= frame.minY - 1 && span.start.y <= frame.maxY
-            && frame.midX >= span.start.x - 1 && frame.midX <= span.end.x + 1
     }
 }
 

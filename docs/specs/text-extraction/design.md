@@ -5,10 +5,10 @@ read-only text view.
 
 ## Pipeline, per page
 
-1. **`PDFContentInterpreter`** walks the content stream tracking the graphics
-   and text state. It does not decode text. It reports, in page coordinates,
-   each shown string's font and baseline extent (`FontSpan`, using the font's
-   own glyph widths in `PDFFontMetrics`), filled or outlined shapes
+1. **`PageFontReader`**, from tabletop-kit's `PageFonts`, walks the content
+   stream tracking the graphics and text state. It does not decode text. It
+   reports, in page coordinates, each shown string's font and baseline extent
+   (`FontSpan`, using the font's own glyph widths), filled or outlined shapes
    (`panels`), image placements, and thin horizontal `rules`.
 2. **`PageTextReader`** takes characters and their boxes from PDFKit, gives
    each the font of the span its box sits on, and groups them into

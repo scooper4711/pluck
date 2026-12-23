@@ -19,6 +19,7 @@ let package = Package(
             name: "PluckKit",
             dependencies: [
                 .product(name: "libwebp", package: "libwebp-Xcode"),
+                .product(name: "PageFonts", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ]
         ),
