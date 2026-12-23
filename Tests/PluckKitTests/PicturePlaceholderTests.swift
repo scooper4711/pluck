@@ -30,7 +30,8 @@ struct PicturePlaceholderTests {
     }
 
     /// The columns' lines are at different heights, so only the pictures show that they stand side by side.
-    @Test("A picture's place still tells two columns apart")
+    /// Before macOS 27, PDFKit doesn't give their places.
+    @Test("A picture's place still tells two columns apart", .enabled(if: isPlaceholderExpected))
     func picturesTellColumnsApart() throws {
         let blocks = try Page.blocks { page in
             page.lines(["The hut is hard to see, and made", "to be passed by."], x: Page.leftColumn, top: 100)
