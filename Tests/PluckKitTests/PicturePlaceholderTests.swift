@@ -46,6 +46,25 @@ struct PicturePlaceholderTests {
         ])
     }
 
+    /// A lone rule opens a callout that carries on elsewhere; two rules fence one. The page without the icon shows
+    /// that it is a callout to begin with.
+    @Test("A passage set apart by rules is still a callout with an icon in it", arguments: [true, false], [true, false])
+    func calloutWithIcon(hasIcon: Bool, isClosed: Bool) throws {
+        let blocks = try Page.blocks { page in
+            page.lines(["Body text in the column", "runs for a few lines so", "that it is the typeface",
+                        "used most, and ends."], x: Page.leftColumn, top: 100)
+            page.rule(x: Page.leftColumn, top: 640, width: 200)
+            if hasIcon { page.picture(x: Page.leftColumn, top: 647, width: 14, height: 14) }
+            page.line("Greta looks around and", x: Page.leftColumn + 18, top: 660, font: .sans)
+            page.lines(["asks what just happened", "in the council hall."], x: Page.leftColumn, top: 672, font: .sans)
+            if isClosed { page.rule(x: Page.leftColumn, top: 692, width: 200) }
+        }
+        #expect(blocks.map(\.summary) == [
+            "p:Body text in the column runs for a few lines so that it is the typeface used most, and ends.",
+            "callout[p:Greta looks around and asks what just happened in the council hall.]"
+        ])
+    }
+
     /// Without this, the test above would pass on a system whose PDFKit gives no placeholders.
     @Test("PDFKit puts a placeholder in the text for a picture", .enabled(if: isPlaceholderExpected))
     func pdfKitGivesPlaceholders() throws {
