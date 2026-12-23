@@ -119,6 +119,43 @@ struct TextBoxTests {
         ])
     }
 
+    /// The first page's footer stands 1.4 points to the left of the others', across a line of the grid that places are
+    /// compared on. That is the same place on a cover of a slightly different size, and on no other page.
+    @Test("A footer a little off is left out only on a page of a slightly different size", arguments: [
+        (growth: CGSize(width: -2.88, height: 0.36), isLeftOut: true),
+        (growth: CGSize.zero, isLeftOut: false),
+        (growth: CGSize(width: 612, height: 0), isLeftOut: false)
+    ])
+    func runningElementsSlightlyOff(growth: CGSize, isLeftOut: Bool) throws {
+        let words = ["one", "two", "three", "four", "five", "six"]
+        let pages = words.map { word in
+            var page = Page()
+            page.line("Body text of page \(word)", x: Page.leftColumn, top: 300)
+            if word == "one" { page.growth = growth }
+            page.line("Printed for A. Player", x: Page.leftColumn + (word == "one" ? -0.9 : 0.5), top: 750)
+            return page
+        }
+        let blocks = try Page.blocks(of: pages).map { $0.map(\.summary) }
+        #expect(blocks[0] == ["p:Body text of page one"] + (isLeftOut ? [] : ["p:Printed for A. Player"]))
+        #expect(blocks[1...].allSatisfy { $0.count == 1 })
+    }
+
+    /// The heights cover a whole cell of the grid, so that nearness to a line of it can't widen the match.
+    @Test("A line in the margin that stands further off than that is kept", arguments: [6.5, 8], [0, 0.36])
+    func similarLineElsewhere(distance: Double, growth: Double) throws {
+        for step in 0..<20 {
+            let top = 730 + CGFloat(step) * 0.3
+            let pages = (0..<6).map { index in
+                var page = Page()
+                if index == 0 { page.growth.height = growth }
+                page.line("Printed for A. Player", x: Page.leftColumn, top: index == 0 ? top + distance : top)
+                return page
+            }
+            let cover = try Page.blocks(of: pages)[0]
+            #expect(cover.map(\.summary) == ["p:Printed for A. Player"], "line at \(top)")
+        }
+    }
+
     @Test("A sidebar that recurs in the same place on several pages is content, not a running header")
     func recurringSidebar() throws {
         let words = ["Alpha", "Bravo", "Charlie", "Delta"]

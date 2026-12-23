@@ -101,12 +101,32 @@ struct PageContent {
 /// What is true of the document as a whole: its body font, and the text repeated on every page.
 struct DocumentProfile {
     private static let gridSize: CGFloat = 6
+    /// A cover can be a few points narrower or taller than the other pages, which puts a line repeated on it a point
+    /// or so off, maybe across a line of the grid. Only between such pages is a place this far off still the same.
+    private static let placeTolerance: CGFloat = 2
+    private static let sizeTolerance: CGFloat = 4
     private static let minimumRepeats = 3
+
+    private struct Place {
+        let origin: CGPoint
+        let pageSize: CGSize
+
+        /// The same place on a page of a slightly different size. On pages of one size, the grid decides.
+        func isSame(as other: Place) -> Bool {
+            let widthDifference = abs(pageSize.width - other.pageSize.width)
+            let heightDifference = abs(pageSize.height - other.pageSize.height)
+            guard max(widthDifference, heightDifference) > 0.01,
+                  max(widthDifference, heightDifference) <= sizeTolerance else { return false }
+            return abs(origin.x - other.origin.x) <= placeTolerance && abs(origin.y - other.origin.y) <= placeTolerance
+        }
+    }
 
     let body: BodyStyle
     /// Hyphenated words that appear unbroken somewhere in the sample, lower-cased.
     let compounds: Set<String>
     private let runningKeys: Set<String>
+    /// Where each repeated text stands on the sampled pages.
+    private let runningPlaces: [String: [Place]]
     private let pageNumberMargin: CGFloat
 
     init(sample: [PageContent], pageNumberMargin: CGFloat) {
@@ -126,17 +146,30 @@ struct DocumentProfile {
         self.compounds = compounds
         body = weights.max { $0.value < $1.value }?.key ?? BodyStyle(family: "", size: 10)
         let threshold = max(Self.minimumRepeats, sample.count * 3 / 10)
-        runningKeys = Set(repeats.filter { $0.value >= threshold }.keys)
+        let runningKeys = Set(repeats.filter { $0.value >= threshold }.keys)
+        self.runningKeys = runningKeys
+        var runningPlaces: [String: [Place]] = [:]
+        for page in sample {
+            for fragment in page.fragments where runningKeys.contains(Self.key(for: fragment)) {
+                runningPlaces[Self.maskedText(of: fragment), default: []]
+                    .append(Place(origin: fragment.frame.origin, pageSize: page.size))
+            }
+        }
+        self.runningPlaces = runningPlaces
     }
 
     /// True for headers, footers and page numbers, which are not part of the page's text.
     func isRunningElement(_ fragment: TextFragment, on pageSize: CGSize) -> Bool {
-        if runningKeys.contains(Self.key(for: fragment)), Self.isInMargin(fragment.frame, of: pageSize) {
-            return true
-        }
+        if isRepeated(fragment, on: pageSize), Self.isInMargin(fragment.frame, of: pageSize) { return true }
         let isNumber = fragment.text.count <= 4 && fragment.text.allSatisfy(\.isNumber)
         let margin = pageSize.height * pageNumberMargin
         return isNumber && (fragment.frame.maxY < margin || fragment.frame.minY > pageSize.height - margin)
+    }
+
+    private func isRepeated(_ fragment: TextFragment, on pageSize: CGSize) -> Bool {
+        if runningKeys.contains(Self.key(for: fragment)) { return true }
+        let place = Place(origin: fragment.frame.origin, pageSize: pageSize)
+        return runningPlaces[Self.maskedText(of: fragment), default: []].contains(where: place.isSame(as:))
     }
 
     /// Headers, footers and side tabs sit at the edges of the page. Text repeated from page to
@@ -153,12 +186,15 @@ struct DocumentProfile {
             .map(String.init)
     }
 
-    /// Identifies a fragment by rough position and text, with digits masked so that a page
-    /// number in the same spot matches from page to page.
+    /// Identifies a fragment by rough position and text.
     private static func key(for fragment: TextFragment) -> String {
-        let text = String(fragment.text.map { $0.isNumber ? "#" : $0 })
         let column = Int(fragment.frame.minX / gridSize)
         let row = Int(fragment.frame.minY / gridSize)
-        return "\(column)|\(row)|\(text)"
+        return "\(column)|\(row)|\(maskedText(of: fragment))"
+    }
+
+    /// The text with its digits masked, so that a page number in the same spot matches from page to page.
+    private static func maskedText(of fragment: TextFragment) -> String {
+        String(fragment.text.map { $0.isNumber ? "#" : $0 })
     }
 }

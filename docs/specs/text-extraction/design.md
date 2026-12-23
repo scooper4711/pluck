@@ -113,6 +113,10 @@ pasteboard contents with the selection's own markup.
 `DocumentProfile` samples pages once for what is true of the whole document:
 the body font, text repeated in the same place (running headers and footers),
 and hyphenated compounds seen unbroken, whose hyphens are therefore real.
+Between pages of slightly different sizes, the same place may be up to two
+points off: a cover can be a little narrower or taller than the other pages. On
+pages of one size the grid alone decides, because the tolerance would drop
+labels of form sheets there.
 
 `TextFlow.join` rejoins paragraphs and callouts across consecutive pages.
 `TextRenderer` writes `[TextBlock]` as plain text, Markdown or HTML.

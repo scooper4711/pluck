@@ -29,6 +29,8 @@ struct TextPage {
 
     private var content = ""
     private var pictures = 0
+    /// How much larger the page is than `size`, to the right and at the top.
+    var growth = CGSize.zero
     /// Form fields as widget dictionaries, without the page reference.
     private var fields: [String] = []
 
@@ -113,8 +115,9 @@ struct TextPage {
     }
 
     private var mediaBox: String {
-        let box = CGRect(origin: .zero, size: Self.size).applying(drawing)
-        return "\(Int(box.minX)) \(Int(box.minY)) \(Int(box.maxX)) \(Int(box.maxY))"
+        let size = CGSize(width: Self.size.width + growth.width, height: Self.size.height + growth.height)
+        let box = CGRect(origin: .zero, size: size).applying(drawing)
+        return "\(box.minX) \(box.minY) \(box.maxX) \(box.maxY)"
     }
 
     /// Builds a PDF from the pages and extracts each page's blocks.
