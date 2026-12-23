@@ -10,11 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Map Mode: pictures include the labels and icons the page paints over them, such as the names on a map
 
-### Removed
-- The Mac's Check for Updates command and its launch check: the App Store and TestFlight keep Pluck up to date
+### Changed
+- Removed the Mac's Check for Updates command and its launch check: the App Store and TestFlight keep Pluck up to date
 
 ### Fixed
 - The iPhone Duo's page list has a Done button back to the images again; on the iPhone it is at the foot of the list
+- Bold and italic start and end where they do in the PDF: a comma after a spell's name is no longer italic with it
+- Stat block entries with a name of several words, such as "Other Abilities" or "Critical Failure", keep all of it
 
 ## [2.1.1] - 2026-12-17
 

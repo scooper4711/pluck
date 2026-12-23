@@ -164,10 +164,19 @@ private struct FragmentBuilder {
                 characters.append(StyledCharacter(text: " ", style: character.style))
             }
         } else {
+            restyleSpace(before: character)
             characters.append(character)
             inkFrame = inkFrame.union(frame)
         }
         lastFrame = frame
+    }
+
+    /// A space between two characters in the same font takes that font, whichever one the PDF set it in: a
+    /// regular space between two bold words would otherwise split them into two bold runs.
+    private mutating func restyleSpace(before character: StyledCharacter) {
+        guard characters.count > 1, characters.last?.text == " ",
+              characters[characters.count - 2].style == character.style else { return }
+        characters[characters.count - 1] = StyledCharacter(text: " ", style: character.style)
     }
 
     mutating func endFragment() {

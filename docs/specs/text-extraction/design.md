@@ -15,6 +15,8 @@ read-only text view.
    `TextFragment`s: runs on one baseline with no wide gap. PDFKit alone is not
    enough: it substitutes fonts it does not have, losing bold and italic, and
    its `attributedString` hangs on some pages, so it is never asked for one.
+   A space between two characters in the same font takes that font, whichever
+   one the PDF set it in, so that a bold name of two words stays one run.
 3. **`BoxFinder`** assigns fragments to boxes. Candidates are panels and
    images (sidebars) and the area between two matching rules (callouts). Text
    must lie wholly inside and fill the candidate, which separates a sidebar's
