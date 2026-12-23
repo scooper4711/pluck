@@ -20,6 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "libwebp", package: "libwebp-Xcode"),
                 .product(name: "PageFonts", package: "tabletop-kit"),
+                .product(name: "PDFObjects", package: "tabletop-kit"),
                 .product(name: "TablesideShared", package: "tabletop-kit")
             ]
         ),

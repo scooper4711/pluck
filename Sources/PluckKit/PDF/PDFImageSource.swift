@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import os
+import PDFObjects
 
 /// Where an image is painted: the n-th image occurrence on a page, in painting order.
 public struct ImageLocator: Hashable, Sendable {

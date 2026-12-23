@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import PDFObjects
 
 /// The entries of an image dictionary every decoding path needs.
 struct PDFImageInfo {
