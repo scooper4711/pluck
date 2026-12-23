@@ -4,7 +4,6 @@ import PluckKit
 import QuickLook
 import SwiftUI
 import TablesideShared
-import UIKit
 
 /// The iPad app: each window shows one PDF, and opening another replaces it. `ios/App` starts it.
 public struct PluckApp: App {
@@ -127,37 +126,6 @@ struct PadRootView: View {
         scrollkeeper.openDocuments = { urls in actions.open(urls) }
         guard libraryChanges == nil else { return }
         libraryChanges = LibraryChangeObserver { [scrollkeeper] in scrollkeeper.refreshLibrary() }
-    }
-}
-
-/// The system side of `ApplicationLauncher` on the iPad. Scrollkeeper there takes no requests in the background:
-/// Pluck reads its shared library and brings Scrollkeeper forward with a request to download a title.
-struct PadLauncher: ApplicationLauncher {
-    // A literal URL that is known to parse.
-    // swiftlint:disable:next force_unwrapping
-    private static let scrollkeeperURL = URL(string: "scrollkeeper://")!
-
-    var takesRequests: Bool { false }
-
-    /// Scrollkeeper's link, when it registers one, or else its folder in the App Group, which it makes on its
-    /// first launch.
-    func isInstalled(_ bundleIdentifier: String) -> Bool {
-        if UIApplication.shared.canOpenURL(Self.scrollkeeperURL) { return true }
-        guard let folder = ToolkitGroup.scrollkeeperFolder() else { return false }
-        return FileManager.default.fileExists(atPath: folder.path)
-    }
-
-    func openInBackground(_ url: URL) {
-        // Nothing is asked of Scrollkeeper in the background on the iPad (`takesRequests`).
-    }
-
-    /// A download request, which brings Scrollkeeper forward to show the title and start downloading it.
-    func openInForeground(_ url: URL) {
-        UIApplication.shared.open(url)
-    }
-
-    func launch(_ bundleIdentifier: String) {
-        UIApplication.shared.open(Self.scrollkeeperURL)
     }
 }
 #endif
