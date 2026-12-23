@@ -28,6 +28,7 @@ struct TextPage {
     var ignoresRotationWhenDrawing = false
 
     private var content = ""
+    private var pictures = 0
     /// Form fields as widget dictionaries, without the page reference.
     private var fields: [String] = []
 
@@ -60,6 +61,14 @@ struct TextPage {
         content += "0.8 g \(x) \(Self.size.height - top - height) \(width) \(height) re f 0 g\n"
     }
 
+    /// Paints a gray picture tagged as a figure, as InDesign does. For a tagged picture, and only for one, PDFKit puts
+    /// a placeholder in the page's text.
+    mutating func picture(x: CGFloat, top: CGFloat, width: CGFloat, height: CGFloat) {
+        let matrix = "\(width) 0 0 \(height) \(x) \(Self.size.height - top - height)"
+        content += "/Figure <</MCID \(pictures)>> BDC q \(matrix) cm /Picture Do Q EMC\n"
+        pictures += 1
+    }
+
     mutating func rule(x: CGFloat, top: CGFloat, width: CGFloat) {
         content += "\(x) \(Self.size.height - top) m \(x + width) \(Self.size.height - top) l S\n"
     }
@@ -79,8 +88,10 @@ struct TextPage {
         let fonts = Font.allCases
             .map { "/\($0.resourceName) << /Type /Font /Subtype /Type1 /BaseFont /\($0.rawValue) >>" }
             .joined(separator: " ")
+        let picture = builder.addSolidImage([128, 128, 128])
         builder.addPage(
-            resources: "/Font << \(fonts) >>", content: Data("\(drawingCommand)\(content)".utf8),
+            resources: "/Font << \(fonts) >> /XObject << /Picture \(picture) 0 R >>",
+            content: Data("\(drawingCommand)\(content)".utf8),
             options: PDFBuilder.PageOptions(
                 mediaBox: mediaBox, rotation: rotation, annotations: fields.map(builder.addFormField)))
     }

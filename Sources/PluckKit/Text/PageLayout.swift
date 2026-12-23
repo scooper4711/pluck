@@ -13,7 +13,10 @@ struct PageLayout {
     func flow(fragments: [TextFragment], panels: [CGRect], rules: [CGRect]) -> [FlowElement] {
         // Stat blocks are claimed first: the rules inside them divide sections, not callouts.
         let finder = StatBlockFinder(body: body)
-        let (regions, rest) = finder.partition(fragments, rules: rules)
+        let (regions, text) = finder.partition(fragments.filter { !$0.isPicture }, rules: rules)
+        let rest = text + fragments.filter { fragment in
+            fragment.isPicture && !regions.contains { $0.frame.insetBy(dx: -2, dy: -2).contains(fragment.frame) }
+        }
         let otherRules = rules.filter { rule in
             !regions.contains { $0.frame.insetBy(dx: -4, dy: -4).intersects(rule) }
         }
@@ -56,11 +59,13 @@ struct PageLayout {
         for item in column {
             switch item {
             case .fragment(let fragment):
-                pending.append(fragment)
+                if !fragment.isPicture { pending.append(fragment) }
             case .box(let box):
+                let text = box.fragments.filter { !$0.isPicture }
+                if text.isEmpty { continue }
                 flushLines()
                 let inner = flow(of: box.fragments.map(LayoutItem.fragment))
-                let length = box.fragments.reduce(0) { $0 + $1.characters.count }
+                let length = text.reduce(0) { $0 + $1.characters.count }
                 let isCaption = box.kind == .sidebar && length <= Self.captionLength
                 elements += isCaption ? inner : [.box(box.kind, inner)]
             case .statBlock(let region):
