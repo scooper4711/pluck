@@ -116,7 +116,10 @@ and hyphenated compounds seen unbroken, whose hyphens are therefore real.
 Between pages of slightly different sizes, the same place may be up to two
 points off: a cover can be a little narrower or taller than the other pages. On
 pages of one size the grid alone decides, because the tolerance would drop
-labels of form sheets there.
+labels of form sheets there. `RowLabels` keeps the labels down the side of a
+form that repeats, such as a combat sheet for each creature. A label has its
+value beside it on nearly every page, on the same baseline and equally far
+away; beside a book's side tab, text lines up only by chance.
 
 `TextFlow.join` rejoins paragraphs and callouts across consecutive pages.
 `TextRenderer` writes `[TextBlock]` as plain text, Markdown or HTML.
