@@ -157,6 +157,11 @@ private struct FragmentBuilder {
     }
 
     mutating func add(_ character: StyledCharacter, frame: CGRect) {
+        // A picture is a fragment of its own, and the text around it goes on as if it weren't there.
+        if character.text == TextFragment.picturePlaceholder {
+            fragments.append(TextFragment(frame: frame, characters: [character]))
+            return
+        }
         if startsNewFragment(frame) { endFragment() }
         // Layout marks such as a right-align tab come through as control characters (a backspace
         // after a stat block's name, for one), and glyphs the PDF gives no meaning to, such as the

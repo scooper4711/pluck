@@ -37,6 +37,12 @@ read-only text view.
    lead-in. Indents and short lines beside an illustration are discounted.
    A paragraph left open at the foot of a column rejoins its continuation.
 
+For a picture that the PDF tags as a figure, PDFKit puts U+FFFC in the page's
+text. `PageTextReader` makes it a fragment of its own, which stays in through
+the box and column analysis: a picture's place can be all that shows two columns
+apart, and a background repeated on every page is dropped like a running header.
+Stat blocks never see it, and `PageLayout` leaves it out of the lines.
+
 ## Stat blocks
 
 `StatBlockFinder` runs before box and column analysis and claims each stat

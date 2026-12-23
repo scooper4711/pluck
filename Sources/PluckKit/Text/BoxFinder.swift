@@ -41,8 +41,10 @@ struct BoxFinder {
 
     /// Splits the fragments into boxes and the text left outside them.
     func partition(_ fragments: [TextFragment], panels: [CGRect], rules: [CGRect]) -> [LayoutItem] {
+        // An icon in a passage has no typeface, and must not make the passage look mixed.
+        let text = fragments.filter { !$0.isPicture }
         let candidates = panels.filter(isPlausiblePanel).map { ($0, TextBox.Kind.sidebar) }
-            + ruledAreas(rules, around: fragments).map { ($0, TextBox.Kind.callout) }
+            + ruledAreas(rules, around: text).map { ($0, TextBox.Kind.callout) }
         var boxes = candidates.map { LayoutBox(frame: $0.0, kind: $0.1, fragments: []) }
         var loose: [TextFragment] = []
         for fragment in fragments {

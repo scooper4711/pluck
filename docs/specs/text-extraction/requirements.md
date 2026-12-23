@@ -25,6 +25,8 @@ that plain copy-and-paste from Preview or Acrobat loses.
   type) is read once.
 - R2.8 Paizo's action glyphs are written as `pf2:` codes in Markdown and as
   symbols (◆, ◆◆, ◆◆◆, ⤾, ◇) in HTML and plain text.
+- R2.9 A picture leaves no trace in the text: no stray character, empty
+  heading or empty entry where it stands.
 
 ## R4 Pathfinder stat blocks
 - R4.1 A stat block is recognized by its header line, in capitals: a name on

@@ -21,8 +21,14 @@ struct StyledCharacter {
 ///
 /// Frames use reading coordinates: origin at the page's top-left, y growing downwards.
 struct TextFragment {
+    /// PDFKit's stand-in in a page's text for a picture that the PDF tags as a figure.
+    static let picturePlaceholder = "\u{FFFC}"
+
     var frame: CGRect
     var characters: [StyledCharacter]
+
+    /// Whether this is the place of a picture. It helps to find the page's columns and boxes, and is never read.
+    var isPicture: Bool { characters.first?.text == Self.picturePlaceholder }
 
     var text: String { characters.map(\.text).joined() }
 
