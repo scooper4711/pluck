@@ -74,7 +74,7 @@ The iPad app, which runs on the iPhone too, reads the same images, text and stat
 - **Getting images out:** Copy, drag an image into another app, Quick Look (whose share button saves to Photos),
   or Export into a folder you choose in Files.
 - **Open from Scrollkeeper** lists the library Scrollkeeper on the iPad shares, and opens the titles it has
-  downloaded. Scrollkeeper on the iPad takes no requests, so download a title there first.
+  downloaded. For any other title, Download in Scrollkeeper switches to Scrollkeeper, which downloads it.
 - **On the iPhone** the images or text come first, and Back goes to the pages; choose some and tap Done. The
   commands for the images or the text are in a bar along the bottom.
 
@@ -82,19 +82,12 @@ The iPad app, which runs on the iPhone too, reads the same images, text and stat
 
 macOS 15 or later, iPadOS 18 or later, or iOS 18 or later on the iPhone.
 
-## Installing a release
+## Installing
 
-Download the disk image from the [releases page](https://github.com/scooper4711/pluck/releases), open it and
-drag Pluck to Applications.
+Get Pluck from the [App Store](https://apps.apple.com/app/id6832747894), for the Mac, the iPad and the iPhone.
+Updates come from there too.
 
-Releases are signed with the Developer ID and notarized by Apple, so macOS opens them like any other app. Older
-releases aren't, and macOS blocks them the first time:
-
-1. Open Pluck once. macOS says it cannot be opened; click Done.
-2. Open System Settings › Privacy & Security and scroll down to the message about Pluck.
-3. Click Open Anyway and confirm.
-
-After that it opens normally.
+The disk images on the [releases page](https://github.com/scooper4711/pluck/releases) end with version 2.1.0.
 
 ## Tableside Toolkit
 
