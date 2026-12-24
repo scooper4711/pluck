@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Removed the Mac's Check for Updates command and its launch check: the App Store and TestFlight keep Pluck up to date
+- The stat block names above the text look like buttons, with a copy icon: a tap copies that stat block
 
 ### Fixed
 - The iPhone Duo's page list has a Done button back to the images again; on the iPhone it is at the foot of the list

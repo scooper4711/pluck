@@ -33,11 +33,16 @@ struct StatBlockStrip: View {
         Button {
             model.copyStatBlocks([block])
         } label: {
-            Text("\(block.displayName) · \(block.level)")
-                .font(.callout)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(.quaternary, in: Capsule())
+            // The icon and the color say that a tap copies it: the iPad and iPhone show no tooltip.
+            HStack(spacing: 5) {
+                Image(systemName: "doc.on.doc").imageScale(.small).accessibilityHidden(true)
+                Text("\(block.displayName) · \(block.level)")
+            }
+            .font(.callout)
+            .foregroundStyle(Color.accentColor)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.accentColor.opacity(0.14), in: Capsule())
         }
         .buttonStyle(.plain)
         .onDrag { StatBlockExport.itemProvider(for: [block]) }
