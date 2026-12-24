@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Map Mode: pictures include the labels and icons the page paints over them, such as the names on a map
+- About shows Pluck's version and build on the iPad and iPhone
 
 ### Changed
 - Removed the Mac's Check for Updates command and its launch check: the App Store and TestFlight keep Pluck up to date
