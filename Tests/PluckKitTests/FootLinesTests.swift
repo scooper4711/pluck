@@ -42,6 +42,27 @@ struct FootLinesTests {
         #expect(blocks.first?.summary == "p:The left column has text that ends here.")
     }
 
+    @Test("A paragraph at the foot of a column goes on before unfinished text above it in another type")
+    func startsBelowOtherType() throws {
+        let blocks = try Page.blocks { page in
+            page.lines(["A list of things", "without an end"], x: Page.leftColumn, top: 686, font: .sans)
+            page.line("A paragraph starts here", x: Page.leftColumn, top: 770)
+            page.lines(["and goes on in", "the next column."], x: Page.rightColumn, top: 686)
+        }
+        #expect(blocks.map(\.summary) == [
+            "p:A list of things without an end", "p:A paragraph starts here and goes on in the next column."
+        ])
+    }
+
+    @Test("A date that hangs beside the last lines of a list doesn't stand apart")
+    func hangingDate() throws {
+        let blocks = try Page.blocks { page in
+            page.lines(["Something happened.", "The right of someone", "to do a thing"], x: 100, top: 746)
+            page.line("Then", x: 72, top: 746 + Page.leading)
+        }
+        #expect(blocks.map(\.summary) == ["p:Something happened. Then The right of someone to do a thing"])
+    }
+
     @Test("A label in the next column doesn't join a paragraph above the footer")
     func labelInNextColumn() throws {
         let blocks = try Page.blocks { page in

@@ -63,7 +63,7 @@ struct ParagraphBuilder {
 
     /// Where the paragraphs are that the next column can go on with.
     private struct OpenParagraphs {
-        var last: Int?
+        var last: (index: Int, style: CharacterStyle)?
         /// The line at the foot of the page that stands apart below it, if any.
         var footLine: (index: Int, style: CharacterStyle)?
     }
@@ -84,20 +84,21 @@ struct ParagraphBuilder {
             }
             blocks.append(block)
             open = OpenParagraphs()
-            if case .paragraph = block { open.last = blocks.count - 1 }
+            if case .paragraph = block { open.last = (blocks.count - 1, group[0].style) }
         }
     }
 
     /// The paragraph that `block` goes on with, as one with it, and its place. Past a line at the foot of the page less
     /// is known, as across a page break, so `block` must start in lower case. The line itself can be the start of the
-    /// paragraph too, under a picture for example, if the text above it is finished and the type is the same.
+    /// paragraph too, under a picture for example, if its type is the same and the text above it is finished or in
+    /// another type.
     private func continuation(
         of open: OpenParagraphs, in blocks: [TextBlock], with block: TextBlock, style: CharacterStyle
     ) -> (Int, TextBlock)? {
-        let footLine = open.footLine.flatMap { line in
-            line.style.family == style.family && line.style.size == style.size ? line.index : nil
+        let sameType = [open.last, open.footLine].compactMap { $0 }.filter { candidate in
+            candidate.style.family == style.family && candidate.style.size == style.size
         }
-        for index in [open.last, footLine].compactMap({ $0 }) {
+        for index in sameType.map(\.index) + [open.last?.index].compactMap({ $0 }) {
             if let merged = TextFlow.continuing(
                 blocks[index], with: block, requiringLowercase: open.footLine != nil, isCompound: isCompound) {
                 return (index, merged)

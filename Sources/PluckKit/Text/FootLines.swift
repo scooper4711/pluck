@@ -32,12 +32,20 @@ struct FootLines {
         return false
     }
 
-    /// The lowest line above `line` that is over or under some part of it.
+    /// The lowest line above `line`, or above what stands right beside it: a bullet or a date hanging at the left is a
+    /// fragment of its own.
     private func nearest(above line: TextFragment, in fragments: [TextFragment]) -> TextFragment? {
-        fragments.filter { other in
+        let row = fragments.filter { !$0.isPicture && isBeside($0.frame, line.frame) }
+            .reduce(line.frame) { $0.union($1.frame) }
+        return fragments.filter { other in
             !other.isPicture && other.frame.midY < line.frame.minY
-                && other.frame.minX < line.frame.maxX && other.frame.maxX > line.frame.minX
+                && other.frame.minX < row.maxX && other.frame.maxX > row.minX
         }.max { $0.frame.maxY < $1.frame.maxY }
+    }
+
+    private func isBeside(_ other: CGRect, _ line: CGRect) -> Bool {
+        let gap = max(other.minX - line.maxX, line.minX - other.maxX)
+        return (line.minY...line.maxY).contains(other.midY) && gap < line.height
     }
 
     /// Whether a sentence goes on from one line to the next.

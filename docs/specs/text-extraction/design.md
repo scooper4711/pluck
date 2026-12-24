@@ -129,9 +129,10 @@ footer right below the text can't be told from its last line and joins it.
 The gap of 1.5 line heights was chosen, not measured. It is well above the 0.6
 that starts a paragraph, and a comparison of real PDFs before and after backs
 it. Past such a line, only text that starts in lower case goes on with a
-paragraph: with the one above the line, or, when that one is finished, with the
-line itself if the type is the same, since a paragraph can start at the foot of
-a column.
+paragraph: with the one above the line, or, when that one is finished or in
+another type, with the line itself if the type is the same, since a paragraph
+can start at the foot of a column. A line is judged together with what stands
+right beside it, such as a hanging bullet.
 
 `TextFlow.join` rejoins paragraphs and callouts across consecutive pages.
 `TextRenderer` writes `[TextBlock]` as plain text, Markdown or HTML.
