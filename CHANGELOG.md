@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A line printed on every page, such as a footer, is left out on a cover of a slightly different size than the other pages
 - Labels at the side of a form that repeats on several pages, such as "Initiative" on combat sheets, no longer go missing
 - A line at the foot of a page, such as a footer, no longer joins the stat block or paragraph above it
+- Text comes out in the right order on many rulebook pages where traits, headings and the ends of paragraphs were mixed up
 
 ## [2.1.1] - 2026-12-17
 

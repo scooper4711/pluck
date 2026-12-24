@@ -12,6 +12,8 @@ struct ColumnAnalyzer {
     private static let step: CGFloat = 2
     /// At least one side of a gutter needs this many items standing next to something on the other.
     private static let minimumSideBySide = 2
+    /// Between columns that most items of the page cross, this many rows must follow each other without a crossing.
+    private static let minimumRun = 3
 
     /// Returns the items grouped into columns, in reading order; each group reads top to bottom.
     func columns(of items: [LayoutItem]) -> [[LayoutItem]] {
@@ -91,12 +93,23 @@ struct ColumnAnalyzer {
         let left = items.filter { $0.frame.maxX <= strip.lowerBound }
         let right = items.filter { $0.frame.minX >= strip.upperBound }
         guard left.count >= Self.minimumSideBySide, right.count >= Self.minimumSideBySide else { return nil }
-        let leftBeside = left.count { item in right.contains { overlapsVertically($0.frame, item.frame) } }
-        let rightBeside = right.count { item in left.contains { overlapsVertically($0.frame, item.frame) } }
+        let leftBeside = left.filter { item in right.contains { overlapsVertically($0.frame, item.frame) } }
+        let rightBeside = right.filter { item in left.contains { overlapsVertically($0.frame, item.frame) } }
         // One side may be a single tall item, such as a box standing beside several lines.
-        guard max(leftBeside, rightBeside) >= Self.minimumSideBySide, min(leftBeside, rightBeside) >= 1
-        else { return nil }
-        return items.count - left.count - right.count
+        guard max(leftBeside.count, rightBeside.count) >= Self.minimumSideBySide,
+              min(leftBeside.count, rightBeside.count) >= 1 else { return nil }
+        let crossings = items.count - left.count - right.count
+        guard crossings * 2 >= items.count else { return crossings }
+        let crossing = items.filter { $0.frame.maxX > strip.lowerBound && $0.frame.minX < strip.upperBound }
+        let hasColumns = [leftBeside, rightBeside].contains { longestRun(of: $0, between: crossing) >= Self.minimumRun }
+        return hasColumns ? crossings : nil
+    }
+
+    /// The most rows of one side that follow each other with no crossing item between them. A heading with a label at
+    /// the right edge, or a row of traits, stands alone between the full lines of its column.
+    private func longestRun(of side: [LayoutItem], between crossing: [LayoutItem]) -> Int {
+        let runs = Dictionary(grouping: side) { item in crossing.count { $0.frame.midY < item.frame.midY } }
+        return runs.values.map { rows(of: $0).count }.max() ?? 0
     }
 
     private func overlapsVertically(_ first: CGRect, _ second: CGRect) -> Bool {
@@ -105,6 +118,10 @@ struct ColumnAnalyzer {
 
     /// Orders items by row, and left to right within a row of items on the same line.
     private func topToBottom(_ items: [LayoutItem]) -> [LayoutItem] {
+        rows(of: items).flatMap { $0.sorted { $0.frame.minX < $1.frame.minX } }
+    }
+
+    private func rows(of items: [LayoutItem]) -> [[LayoutItem]] {
         var rows: [[LayoutItem]] = []
         for item in items.sorted(by: { $0.frame.minY < $1.frame.minY }) {
             if let last = rows.last?.last, overlapsVertically(last.frame, item.frame) {
@@ -113,6 +130,6 @@ struct ColumnAnalyzer {
                 rows.append([item])
             }
         }
-        return rows.flatMap { $0.sorted { $0.frame.minX < $1.frame.minX } }
+        return rows
     }
 }
