@@ -142,7 +142,7 @@ struct DocumentProfile {
                 weights[BodyStyle(family: style.family, size: (style.size * 2).rounded() / 2), default: 0]
                     += fragment.characters.count
             }
-            for key in Set(page.fragments.map(Self.key)) { repeats[key, default: 0] += 1 }
+            for key in Set(page.fragments.map({ Self.key(for: $0, on: page.size) })) { repeats[key, default: 0] += 1 }
             compounds.formUnion(page.fragments.flatMap { Self.compounds(in: $0.text) })
         }
         self.compounds = compounds
@@ -153,8 +153,8 @@ struct DocumentProfile {
         self.runningKeys = runningKeys
         var runningPlaces: [String: [Place]] = [:]
         for page in sample {
-            for fragment in page.fragments where runningKeys.contains(Self.key(for: fragment)) {
-                runningPlaces[Self.maskedText(of: fragment), default: []]
+            for fragment in page.fragments where runningKeys.contains(Self.key(for: fragment, on: page.size)) {
+                runningPlaces[Self.maskedText(of: fragment, on: page.size), default: []]
                     .append(Place(origin: fragment.frame.origin, pageSize: page.size))
             }
         }
@@ -166,7 +166,7 @@ struct DocumentProfile {
         var labels = RowLabels()
         for page in sample {
             for fragment in page.fragments where !isAtTopOrBottom(fragment.frame, of: page.size) {
-                let key = key(for: fragment)
+                let key = key(for: fragment, on: page.size)
                 guard repeatedKeys.contains(key), isAtSide(fragment.frame, of: page.size) else { continue }
                 labels.add(fragment, key: key, on: page)
             }
@@ -185,9 +185,10 @@ struct DocumentProfile {
     }
 
     private func isRepeated(_ fragment: TextFragment, on pageSize: CGSize) -> Bool {
-        if runningKeys.contains(Self.key(for: fragment)) { return true }
+        if runningKeys.contains(Self.key(for: fragment, on: pageSize)) { return true }
         let place = Place(origin: fragment.frame.origin, pageSize: pageSize)
-        return runningPlaces[Self.maskedText(of: fragment), default: []].contains(where: place.isSame(as:))
+        let text = Self.maskedText(of: fragment, on: pageSize)
+        return runningPlaces[text, default: []].contains(where: place.isSame(as:))
     }
 
     /// Headers, footers and side tabs sit at the edges of the page. Text repeated from page to
@@ -212,14 +213,18 @@ struct DocumentProfile {
     }
 
     /// Identifies a fragment by rough position and text.
-    private static func key(for fragment: TextFragment) -> String {
+    private static func key(for fragment: TextFragment, on pageSize: CGSize) -> String {
         let column = Int(fragment.frame.minX / gridSize)
         let row = Int(fragment.frame.minY / gridSize)
-        return "\(column)|\(row)|\(maskedText(of: fragment))"
+        return "\(column)|\(row)|\(maskedText(of: fragment, on: pageSize))"
     }
 
-    /// The text with its digits masked, so that a page number in the same spot matches from page to page.
-    private static func maskedText(of fragment: TextFragment) -> String {
-        String(fragment.text.map { $0.isNumber ? "#" : $0 })
+    /// The text with its digits masked, so that a page number in the same spot matches from page to page. In a header
+    /// or footer a number at either end of the line counts as one digit, so that page 9 matches page 10. Elsewhere
+    /// the length still counts: numbers in a form or a table are content.
+    private static func maskedText(of fragment: TextFragment, on pageSize: CGSize) -> String {
+        let masked = String(fragment.text.map { $0.isNumber ? "#" : $0 })
+        guard isAtTopOrBottom(fragment.frame, of: pageSize) else { return masked }
+        return masked.replacingOccurrences(of: "^#+|#+$", with: "#", options: .regularExpression)
     }
 }

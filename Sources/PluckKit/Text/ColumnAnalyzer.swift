@@ -92,12 +92,14 @@ struct ColumnAnalyzer {
         let strip = position...(position + Self.gutterWidth)
         let left = items.filter { $0.frame.maxX <= strip.lowerBound }
         let right = items.filter { $0.frame.minX >= strip.upperBound }
-        guard left.count >= Self.minimumSideBySide, right.count >= Self.minimumSideBySide else { return nil }
         let leftBeside = left.filter { item in right.contains { overlapsVertically($0.frame, item.frame) } }
         let rightBeside = right.filter { item in left.contains { overlapsVertically($0.frame, item.frame) } }
-        // One side may be a single tall item, such as a box standing beside several lines.
-        guard max(leftBeside.count, rightBeside.count) >= Self.minimumSideBySide,
-              min(leftBeside.count, rightBeside.count) >= 1 else { return nil }
+        // One side may be a single tall item, such as a box standing beside several lines. It may even be alone there
+        // if it stands beside most of the page, such as the bar of tabs at the edge of a book's page.
+        let mostBeside = max(leftBeside.count, rightBeside.count)
+        guard mostBeside >= Self.minimumSideBySide, min(leftBeside.count, rightBeside.count) >= 1,
+              min(left.count, right.count) >= Self.minimumSideBySide || mostBeside * 2 >= items.count
+        else { return nil }
         let crossings = items.count - left.count - right.count
         guard crossings * 2 >= items.count else { return crossings }
         let crossing = items.filter { $0.frame.maxX > strip.lowerBound && $0.frame.minX < strip.upperBound }

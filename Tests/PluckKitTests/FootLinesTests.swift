@@ -81,6 +81,45 @@ struct FootLinesTests {
         #expect(blocks.map(\.summary).first == "p:The left column has text without an end")
     }
 
+    /// The blocks of twelve pages, each with a line of its own and a numbered line that changes sides, as in a book.
+    private func numberedPages(top: CGFloat) throws -> [[String]] {
+        let words = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+        let pages = words.enumerated().map { index, word in
+            var page = Page()
+            page.line("Body text of page \(word)", x: Page.leftColumn, top: 300)
+            page.line("\(Self.footer) \(index + 1)", x: index.isMultiple(of: 2) ? 400 : Page.leftColumn, top: top)
+            return page
+        }
+        return try Page.blocks(of: pages).map { $0.map(\.summary) }
+    }
+
+    @Test("A footer with a page number is left out on page 9 and on page 10, left and right")
+    func numberedFooter() throws {
+        #expect(try numberedPages(top: 770).allSatisfy { $0.count == 1 })
+    }
+
+    @Test("Numbers of different lengths inside a line at the top are content, such as a game card's points")
+    func numbersInsideLine() throws {
+        let pages = ["7", "77", "777", "7777"].map { number in
+            var page = Page()
+            page.line("Worth \(number) points", x: Page.leftColumn, top: 40)
+            page.line("Body text of the page with \(number.count) digits", x: Page.leftColumn, top: 300)
+            return page
+        }
+        #expect(try Page.blocks(of: pages).allSatisfy { $0.count == 2 })
+    }
+
+    @Test("At the side of a page, numbers of different lengths are still different text")
+    func numbersAtTheSide() throws {
+        let pages = ["7", "77", "777", "7777"].map { number in
+            var page = Page()
+            page.line("Body text of the page with \(number.count) digits", x: 150, top: 300)
+            page.line("Level \(number)", x: 30, top: 500)
+            return page
+        }
+        #expect(try Page.blocks(of: pages).allSatisfy { $0.count == 2 })
+    }
+
     @Test("A footer of two lines stands apart as one")
     func twoLines() throws {
         let footer = [Self.footer, "and its second line"]
