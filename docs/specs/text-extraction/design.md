@@ -31,6 +31,11 @@ read-only text view.
    items) by finding gutters: vertical strips separating items that stand
    side by side. Items crossing a gutter either have a band to themselves
    (read in place) or float beside the columns (read after them).
+   A strip that at least half the items cross is a gutter only if three rows
+   in succession stand side by side with no crossing item between them.
+   Otherwise it comes from a row of traits or a heading with a label at the
+   right edge, between the full lines of one column. So two columns of one or
+   two rows below many full lines are read row by row.
 5. **`ParagraphBuilder`** turns each column's lines into headings, list items
    and paragraphs. A new paragraph starts at a change of typeface or size, a
    vertical gap, an indent or short line after a finished sentence, or a bold
@@ -133,6 +138,8 @@ paragraph: with the one above the line, or, when that one is finished or in
 another type, with the line itself if the type is the same, since a paragraph
 can start at the foot of a column. A line is judged together with what stands
 right beside it, such as a hanging bullet.
+A sentence that goes on in the next column with a capital, such as a name, isn't
+joined there: that is the price of the rule.
 
 `TextFlow.join` rejoins paragraphs and callouts across consecutive pages.
 `TextRenderer` writes `[TextBlock]` as plain text, Markdown or HTML.
