@@ -1,0 +1,95 @@
+import Foundation
+@testable import PluckKit
+import Testing
+
+/// Lines at the foot of a page in a PDF of one page, where nothing repeats. The margin starts at 713 from the top.
+@Suite("Lines at the foot of a page")
+struct FootLinesTests {
+    private typealias Page = TextPage
+    private static let footer = "Example Footer Line"
+
+    /// Two columns, the left one ending in the middle of a sentence at `lastTop`, and what `finish` adds.
+    private func summaries(lastTop: CGFloat, _ finish: (inout Page) -> Void) throws -> [String] {
+        try Page.blocks { page in
+            let top = lastTop - Page.leading
+            page.lines(["The left column has text", "that goes on in the"], x: Page.leftColumn, top: top)
+            page.lines(["right column, where it", "comes to an end."], x: Page.rightColumn, top: top)
+            finish(&page)
+        }.map(\.summary)
+    }
+
+    @Test("A footer is a paragraph of its own, and the text above it still goes on in the next column",
+          arguments: [Page.leftColumn, 150])
+    func apart(x: CGFloat) throws {
+        let summaries = try summaries(lastTop: 700) { $0.line(Self.footer, x: x, top: 770) }
+        #expect(summaries == [
+            "p:The left column has text that goes on in the right column, where it comes to an end.", "p:\(Self.footer)"
+        ])
+    }
+
+    @Test("A label in the next column doesn't join a paragraph above the footer")
+    func labelInNextColumn() throws {
+        let blocks = try Page.blocks { page in
+            page.lines(["The left column has text", "without an end"], x: Page.leftColumn, top: 688)
+            page.lines(["Notes", "Treasure"], x: Page.rightColumn, top: 688)
+            page.line(Self.footer, x: Page.leftColumn, top: 770)
+        }
+        #expect(blocks.map(\.summary).first == "p:The left column has text without an end")
+    }
+
+    @Test("A footer of two lines stands apart as one")
+    func twoLines() throws {
+        let footer = [Self.footer, "and its second line"]
+        let summaries = try summaries(lastTop: 690) { $0.lines(footer, x: Page.leftColumn, top: 758) }
+        #expect(summaries.last == "p:\(Self.footer) and its second line")
+    }
+
+    @Test("The last line of text low on the page stays with its paragraph")
+    func lastLine() throws {
+        let blocks = try Page.blocks { page in
+            let lines = ["This paragraph goes down", "to the foot of the page,", "Where it ends"]
+            page.lines(lines, x: Page.leftColumn, top: 746)
+        }
+        #expect(blocks.map(\.summary) == ["p:This paragraph goes down to the foot of the page, Where it ends"])
+    }
+
+    /// A limit, not a wish: without a gap nothing tells a footer from a last line, and losing neither comes first.
+    @Test("A footer right below the text is still taken for its last line")
+    func withoutGap() throws {
+        let blocks = try Page.blocks { page in
+            let lines = ["This paragraph goes down", "to the foot of the page", Self.footer]
+            page.lines(lines, x: Page.leftColumn, top: 746)
+        }
+        #expect(blocks.map(\.summary) == ["p:This paragraph goes down to the foot of the page \(Self.footer)"])
+    }
+}
+
+extension StatBlockTests {
+    /// The blocks of each page, with a stat block whose last line is at 700 from the top and `line` at 770.
+    private func blocks(pageCount: Int = 1, footLine line: String) throws -> [[TextBlock]] {
+        try Page.blocks(of: (1...pageCount).map { _ in
+            var page = Page()
+            drawGwibble(on: &page, x: Page.leftColumn, top: 566)
+            page.lines(Self.bodyLines, x: Page.rightColumn, top: 100)
+            page.line(line, x: Page.leftColumn, top: 770, font: .sans)
+            return page
+        })
+    }
+
+    private func lastEntry(in blocks: [TextBlock]) -> String? {
+        PluckModel.statBlocks(in: blocks).first?.entries.last?.text
+    }
+
+    @Test("A footer below a stat block is a paragraph of its own", arguments: [1, 2])
+    func footerBelow(pageCount: Int) throws {
+        for blocks in try blocks(pageCount: pageCount, footLine: "Example Footer Line") {
+            #expect(lastEntry(in: blocks) == "[one-action] shortsword +9 (agile), Damage 1d6-1 piercing")
+            #expect(blocks.map(\.summary).contains("p:Example Footer Line"))
+        }
+    }
+
+    @Test("A sentence that goes on after a gap at the foot of the page stays in the stat block")
+    func sentenceRunsOn() throws {
+        #expect(lastEntry(in: try blocks(footLine: "or slashing")[0]) == "or slashing")
+    }
+}

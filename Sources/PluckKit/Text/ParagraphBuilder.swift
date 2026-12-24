@@ -26,8 +26,7 @@ struct ParagraphBuilder {
 
     func blocks(from flow: [FlowElement]) -> [TextBlock] {
         var blocks: [TextBlock] = []
-        // Where the last paragraph is, so one that continues in the next column can rejoin it.
-        var openParagraph: Int?
+        var openParagraph: OpenParagraph?
         for element in flow {
             switch element {
             case .statBlock(let region):
@@ -62,18 +61,30 @@ struct ParagraphBuilder {
         return nil
     }
 
-    private func append(_ lines: [TextFragment], to blocks: inout [TextBlock], openParagraph: inout Int?) {
+    /// Where the last paragraph is, so one that continues in the next column can rejoin it.
+    private struct OpenParagraph {
+        let index: Int
+        /// Past a line at the foot of the page less is known of what follows, as across a page break.
+        var isAboveFootLine = false
+    }
+
+    private func append(_ lines: [TextFragment], to blocks: inout [TextBlock], openParagraph: inout OpenParagraph?) {
         let leftEdge = lines.map(\.frame.minX).min() ?? 0
         for (offset, group) in grouped(lines).enumerated() {
             let block = self.block(from: group)
-            if offset == 0, let index = openParagraph, !isIndented(group[0], from: leftEdge, columnEdge: leftEdge),
+            if group[0].standsApart {
+                blocks.append(block)
+                openParagraph?.isAboveFootLine = true
+                continue
+            }
+            if offset == 0, let open = openParagraph, !isIndented(group[0], from: leftEdge, columnEdge: leftEdge),
                let merged = TextFlow.continuing(
-                   blocks[index], with: block, requiringLowercase: false, isCompound: isCompound) {
-                blocks[index] = merged
+                   blocks[open.index], with: block, requiringLowercase: open.isAboveFootLine, isCompound: isCompound) {
+                blocks[open.index] = merged
                 continue
             }
             blocks.append(block)
-            if case .paragraph = block { openParagraph = blocks.count - 1 } else { openParagraph = nil }
+            if case .paragraph = block { openParagraph = .init(index: blocks.count - 1) } else { openParagraph = nil }
         }
     }
 
@@ -96,6 +107,7 @@ struct ParagraphBuilder {
     private func startsNewBlock(
         _ line: TextFragment, after previous: TextFragment, columnEdges: ClosedRange<CGFloat>
     ) -> Bool {
+        if line.standsApart != previous.standsApart { return true }
         let style = line.style
         let previousStyle = previous.style
         if headingLevel(of: line) != headingLevel(of: previous) { return true }

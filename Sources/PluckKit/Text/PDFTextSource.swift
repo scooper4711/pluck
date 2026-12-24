@@ -52,8 +52,9 @@ public final class PDFTextSource: @unchecked Sendable {
         // rather than as headings; they are set in whatever font the form's author chose.
         let fieldValues = content.fieldValues.map { $0.restyled(as: profile.body) }
         let fragments = content.fragments.filter { !profile.isRunningElement($0, on: content.size) } + fieldValues
+        let marked = FootLines(pageSize: content.size).marking(fragments)
         let flow = PageLayout(pageSize: content.size, body: profile.body)
-            .flow(fragments: fragments, panels: content.panels, rules: content.rules)
+            .flow(fragments: marked, panels: content.panels, rules: content.rules)
         return ParagraphBuilder(
             body: profile.body, obstacles: content.images, compounds: profile.compounds, source: title
         ).blocks(from: flow)
@@ -192,7 +193,11 @@ struct DocumentProfile {
     /// Headers, footers and side tabs sit at the edges of the page. Text repeated from page to
     /// page inside the text area, such as a sidebar that recurs with every encounter, is content.
     private static func isAtTopOrBottom(_ frame: CGRect, of pageSize: CGSize) -> Bool {
-        frame.maxY < pageSize.height * 0.13 || frame.minY > pageSize.height * 0.9
+        frame.maxY < pageSize.height * 0.13 || isAtBottom(frame, of: pageSize)
+    }
+
+    static func isAtBottom(_ frame: CGRect, of pageSize: CGSize) -> Bool {
+        frame.minY > pageSize.height * 0.9
     }
 
     private static func isAtSide(_ frame: CGRect, of pageSize: CGSize) -> Bool {

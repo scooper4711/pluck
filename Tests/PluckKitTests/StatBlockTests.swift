@@ -4,15 +4,15 @@ import Testing
 
 @Suite("Recognizing Pathfinder stat blocks")
 struct StatBlockTests {
-    private typealias Page = TextPage
+    typealias Page = TextPage
 
     /// Enough body text that its typeface, not the stat block's, is the document's main one.
-    private static let bodyLines = (1...18).map { "Body text line number \($0)" } + ["and then it stops here."]
+    static let bodyLines = (1...18).map { "Body text line number \($0)" } + ["and then it stops here."]
 
     /// Draws a compact stat block in the second typeface, starting at `top`, and returns the
     /// `top` of whatever follows it.
     @discardableResult
-    private func drawGwibble(on page: inout Page, x: CGFloat, top: CGFloat) -> CGFloat {
+    func drawGwibble(on page: inout Page, x: CGFloat, top: CGFloat) -> CGFloat {
         page.line("GWIBBLE", x: x, top: top, font: .display, size: 12)
         page.line("LEVEL 1", x: x + 170, top: top, font: .display, size: 12)
         page.line("UNIQUE LE SMALL FEY", x: x, top: top + 12, font: .display, size: 7)
