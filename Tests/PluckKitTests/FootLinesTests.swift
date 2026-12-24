@@ -55,12 +55,19 @@ struct FootLinesTests {
     }
 
     @Test("A date that hangs beside the last lines of a list doesn't stand apart")
-    func hangingDate() throws {
-        let blocks = try Page.blocks { page in
-            page.lines(["Something happened.", "The right of someone", "to do a thing"], x: 100, top: 746)
-            page.line("Then", x: 72, top: 746 + Page.leading)
+    func hangingDate() {
+        func line(_ text: String, x: CGFloat, width: CGFloat, top: CGFloat) -> TextFragment {
+            let style = CharacterStyle(fontName: "Body", size: 10, isBold: false, isItalic: false)
+            let frame = CGRect(x: x, y: top, width: width, height: 10)
+            return TextFragment(frame: frame, characters: text.map { StyledCharacter(text: String($0), style: style) })
         }
-        #expect(blocks.map(\.summary) == ["p:Something happened. Then The right of someone to do a thing"])
+        let list = [
+            line("Once", x: 70, width: 21, top: 690), line("Something was said", x: 100, width: 100, top: 690),
+            line("about it.", x: 100, width: 50, top: 702), line("Then", x: 70, width: 21, top: 714),
+            line("The right of someone", x: 100, width: 100, top: 714)
+        ]
+        let marked = FootLines(pageSize: Page.size).marking(list)
+        #expect(marked.filter(\.standsApart).isEmpty)
     }
 
     @Test("A label in the next column doesn't join a paragraph above the footer")
