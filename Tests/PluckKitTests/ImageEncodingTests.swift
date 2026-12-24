@@ -1,5 +1,6 @@
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 @Suite("Encoding images")
@@ -53,7 +54,7 @@ struct ImageEncodingTests {
 
     @Test("WebP options come from user defaults, falling back to lossy at quality 90")
     func optionsFromDefaults() throws {
-        let defaults = MemoryDefaults()
+        let defaults = InMemorySettingsStorage()
         #expect(WebPOptions(defaults: defaults) == WebPOptions(isLossless: false, quality: 90))
 
         defaults.set(true, forKey: WebPOptions.losslessDefaultsKey)

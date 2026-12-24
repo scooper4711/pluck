@@ -1,5 +1,6 @@
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 @Suite("Writing text as plain text, Markdown and HTML")
@@ -110,7 +111,7 @@ struct TextRendererTests {
     @Test("Each format has its own file extension and the option comes from user defaults")
     func formatsAndOptions() throws {
         #expect(TextFormat.allCases.map(\.fileExtension) == ["txt", "md", "html"])
-        let defaults = MemoryDefaults()
+        let defaults = InMemorySettingsStorage()
         #expect(!TextRenderOptions(defaults: defaults).usesObsidianCallouts)
         defaults.set(true, forKey: TextRenderOptions.obsidianCalloutsDefaultsKey)
         #expect(TextRenderOptions(defaults: defaults).usesObsidianCallouts)

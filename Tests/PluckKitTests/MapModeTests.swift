@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 /// A white 10×10 map placed at (50, 50), 100 points square, on a 200-point page, with a black
@@ -173,7 +174,7 @@ struct MapRenderingTests {
 @MainActor
 @Suite("Map Mode in the app")
 struct MapModeModelTests {
-    private let defaults = MemoryDefaults()
+    private let defaults = InMemorySettingsStorage()
 
     /// The same map on three pages: labeled on the left, on the right, and on the left again.
     private func openAtlas(_ model: PluckModel) async throws {

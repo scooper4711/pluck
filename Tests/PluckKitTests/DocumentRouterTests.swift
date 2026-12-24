@@ -1,5 +1,6 @@
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 @MainActor
@@ -34,7 +35,7 @@ struct DocumentRouterTests {
 
     @Test("Documents open independently of each other")
     func independentModels() async throws {
-        let models = [PluckModel(defaults: MemoryDefaults()), PluckModel(defaults: MemoryDefaults())]
+        let models = [PluckModel(defaults: InMemorySettingsStorage()), PluckModel(defaults: InMemorySettingsStorage())]
         for (model, color) in zip(models, [Color.red, Color.blue]) {
             let builder = PDFBuilder()
             builder.addPage(painting: [builder.addSolidImage(color)])

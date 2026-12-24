@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 
 /// The recent-documents list where the system keeps none, as on the iPad: a bookmark for each PDF, in the
 /// app's settings. A bookmark of a file from Files or another app carries the permission to read it again, so
@@ -7,9 +8,9 @@ import Foundation
 public struct BookmarkedRecentDocuments: RecentDocumentStore {
     public static let defaultsKey = "recentDocumentBookmarks"
 
-    private let defaults: any DefaultsStore
+    private let defaults: any SettingsStorage
 
-    public init(defaults: any DefaultsStore = UserDefaults.standard) {
+    public init(defaults: any SettingsStorage = UserDefaultsStorage.standard) {
         self.defaults = defaults
     }
 

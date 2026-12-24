@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import TablesideShared
 #if os(macOS)
 import AppKit
 #else
@@ -65,11 +66,11 @@ public final class PluckModel {
     /// Bumped on every open so a superseded scan can tell it should stop.
     @ObservationIgnored private(set) var generation = 0
     /// Where the settings are kept; internal for the text this model renders (`PluckModel+Text`).
-    @ObservationIgnored let defaults: any DefaultsStore
+    @ObservationIgnored let defaults: any SettingsStorage
 
     @ObservationIgnored private var password = ""
 
-    public init(defaults: any DefaultsStore = UserDefaults.standard) {
+    public init(defaults: any SettingsStorage = UserDefaultsStorage.standard) {
         self.defaults = defaults
         textFormat = defaults.string(forKey: Self.textFormatDefaultsKey).flatMap(TextFormat.init) ?? .markdown
         isMapMode = defaults.bool(forKey: Self.mapModeDefaultsKey)

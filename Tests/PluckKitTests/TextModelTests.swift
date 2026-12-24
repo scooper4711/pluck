@@ -1,17 +1,18 @@
 import AppKit
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 /// The text workflows through the model the UI drives.
 @MainActor
 @Suite("Text mode workflows")
 struct TextModelTests {
-    private let defaults: MemoryDefaults
+    private let defaults: InMemorySettingsStorage
     private let model: PluckModel
 
     init() throws {
-        defaults = MemoryDefaults()
+        defaults = InMemorySettingsStorage()
         model = PluckModel(defaults: defaults)
     }
 
