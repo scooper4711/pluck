@@ -26,7 +26,7 @@ struct ParagraphBuilder {
 
     func blocks(from flow: [FlowElement]) -> [TextBlock] {
         var blocks: [TextBlock] = []
-        var openParagraph: OpenParagraph?
+        var open = OpenParagraphs()
         for element in flow {
             switch element {
             case .statBlock(let region):
@@ -44,7 +44,7 @@ struct ParagraphBuilder {
                     blocks.append(box)
                 }
             case .lines(let lines):
-                append(lines, to: &blocks, openParagraph: &openParagraph)
+                append(lines, to: &blocks, open: &open)
             }
         }
         return blocks
@@ -61,31 +61,49 @@ struct ParagraphBuilder {
         return nil
     }
 
-    /// Where the last paragraph is, so one that continues in the next column can rejoin it.
-    private struct OpenParagraph {
-        let index: Int
-        /// Past a line at the foot of the page less is known of what follows, as across a page break.
-        var isAboveFootLine = false
+    /// Where the paragraphs are that the next column can go on with.
+    private struct OpenParagraphs {
+        var last: Int?
+        /// The line at the foot of the page that stands apart below it, if any.
+        var footLine: (index: Int, style: CharacterStyle)?
     }
 
-    private func append(_ lines: [TextFragment], to blocks: inout [TextBlock], openParagraph: inout OpenParagraph?) {
+    private func append(_ lines: [TextFragment], to blocks: inout [TextBlock], open: inout OpenParagraphs) {
         let leftEdge = lines.map(\.frame.minX).min() ?? 0
         for (offset, group) in grouped(lines).enumerated() {
             let block = self.block(from: group)
             if group[0].standsApart {
                 blocks.append(block)
-                openParagraph?.isAboveFootLine = true
+                open.footLine = (blocks.count - 1, group[0].style)
                 continue
             }
-            if offset == 0, let open = openParagraph, !isIndented(group[0], from: leftEdge, columnEdge: leftEdge),
-               let merged = TextFlow.continuing(
-                   blocks[open.index], with: block, requiringLowercase: open.isAboveFootLine, isCompound: isCompound) {
-                blocks[open.index] = merged
+            if offset == 0, !isIndented(group[0], from: leftEdge, columnEdge: leftEdge),
+               let (index, merged) = continuation(of: open, in: blocks, with: block, style: group[0].style) {
+                blocks[index] = merged
                 continue
             }
             blocks.append(block)
-            if case .paragraph = block { openParagraph = .init(index: blocks.count - 1) } else { openParagraph = nil }
+            open = OpenParagraphs()
+            if case .paragraph = block { open.last = blocks.count - 1 }
         }
+    }
+
+    /// The paragraph that `block` goes on with, as one with it, and its place. Past a line at the foot of the page less
+    /// is known, as across a page break, so `block` must start in lower case. The line itself can be the start of the
+    /// paragraph too, under a picture for example, if the text above it is finished and the type is the same.
+    private func continuation(
+        of open: OpenParagraphs, in blocks: [TextBlock], with block: TextBlock, style: CharacterStyle
+    ) -> (Int, TextBlock)? {
+        let footLine = open.footLine.flatMap { line in
+            line.style.family == style.family && line.style.size == style.size ? line.index : nil
+        }
+        for index in [open.last, footLine].compactMap({ $0 }) {
+            if let merged = TextFlow.continuing(
+                blocks[index], with: block, requiringLowercase: open.footLine != nil, isCompound: isCompound) {
+                return (index, merged)
+            }
+        }
+        return nil
     }
 
     // MARK: - Grouping lines

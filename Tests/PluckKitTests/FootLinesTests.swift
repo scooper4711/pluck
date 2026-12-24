@@ -27,6 +27,21 @@ struct FootLinesTests {
         ])
     }
 
+    /// Under a picture, for example. Another type is a footer, or a picture's caption.
+    @Test("A paragraph that starts at the foot of a column goes on in the next, if the type is the same", arguments: [
+        (font: Page.Font.regular, last: "p:A paragraph starts here and goes on in the next column."),
+        (font: .sans, last: "p:and goes on in the next column.")
+    ])
+    private func startsAtFoot(font: Page.Font, last: String) throws {
+        let blocks = try Page.blocks { page in
+            page.lines(["The left column has text", "that ends here."], x: Page.leftColumn, top: 686)
+            page.line("A paragraph starts here", x: Page.leftColumn, top: 770, font: font)
+            page.lines(["and goes on in", "the next column."], x: Page.rightColumn, top: 686)
+        }
+        #expect(blocks.last?.summary == last)
+        #expect(blocks.first?.summary == "p:The left column has text that ends here.")
+    }
+
     @Test("A label in the next column doesn't join a paragraph above the footer")
     func labelInNextColumn() throws {
         let blocks = try Page.blocks { page in
