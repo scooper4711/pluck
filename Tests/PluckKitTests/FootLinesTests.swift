@@ -62,8 +62,8 @@ struct FootLinesTests {
             return TextFragment(frame: frame, characters: text.map { StyledCharacter(text: String($0), style: style) })
         }
         let list = [
-            line("Once", x: 70, width: 21, top: 690), line("Something was said", x: 100, width: 100, top: 690),
-            line("about it.", x: 100, width: 50, top: 702), line("Then", x: 70, width: 21, top: 714),
+            line("Once", x: 70, width: 21, top: 678), line("Something was", x: 100, width: 100, top: 678),
+            line("said by someone", x: 100, width: 100, top: 690), line("about it.", x: 100, width: 50, top: 702), line("Then", x: 70, width: 21, top: 714),
             line("The right of someone", x: 100, width: 100, top: 714)
         ]
         let marked = FootLines(pageSize: Page.size).marking(list)
