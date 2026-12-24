@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Text no longer has stray characters where the page has a picture, such as before a creature's name
 - A line printed on every page, such as a footer, is left out on a cover of a slightly different size than the other pages
 - Labels at the side of a form that repeats on several pages, such as "Initiative" on combat sheets, no longer go missing
+- A line at the foot of a page, such as a footer, no longer joins the stat block or paragraph above it
 
 ## [2.1.1] - 2026-12-17
 

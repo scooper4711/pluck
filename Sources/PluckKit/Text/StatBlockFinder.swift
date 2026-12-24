@@ -74,7 +74,8 @@ struct StatBlockFinder {
             defer { previous = line }
             let style = line.style
             let gap = previous.map { line.frame.minY - $0.frame.maxY } ?? 0
-            return style.family == region.entryStyle.family && abs(style.size - region.entryStyle.size) <= 0.6
+            return !line.standsApart
+                && style.family == region.entryStyle.family && abs(style.size - region.entryStyle.size) <= 0.6
                 && (hasOwnTypeface || gap <= line.frame.height * Self.maximumGap)
         }.count
     }

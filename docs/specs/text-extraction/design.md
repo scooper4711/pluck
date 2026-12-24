@@ -121,6 +121,19 @@ form that repeats, such as a combat sheet for each creature. A label has its
 value beside it on nearly every page, on the same baseline and equally far
 away; beside a book's side tab, text lines up only by chance.
 
+A PDF of a page or two has nothing that repeats, so `FootLines` looks at the
+foot of each page: a line there with a clear gap above it, which doesn't go on
+with a sentence, stays out of the stat block or paragraph above. It becomes a
+paragraph of its own and is never dropped, since it may be text after all. A
+footer right below the text can't be told from its last line and joins it.
+The gap of 1.5 line heights was chosen, not measured. It is well above the 0.6
+that starts a paragraph, and a comparison of real PDFs before and after backs
+it. Past such a line, only text that starts in lower case goes on with a
+paragraph: with the one above the line, or, when that one is finished or in
+another type, with the line itself if the type is the same, since a paragraph
+can start at the foot of a column. A line is judged together with what stands
+right beside it, such as a hanging bullet.
+
 `TextFlow.join` rejoins paragraphs and callouts across consecutive pages.
 `TextRenderer` writes `[TextBlock]` as plain text, Markdown or HTML.
 

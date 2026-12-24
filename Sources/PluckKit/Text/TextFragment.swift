@@ -26,6 +26,8 @@ struct TextFragment {
 
     var frame: CGRect
     var characters: [StyledCharacter]
+    /// Whether this is a line at the foot of the page that belongs to no text above it (`FootLines`).
+    var standsApart = false
 
     /// Whether this is the place of a picture. It helps to find the page's columns and boxes, and is never read.
     var isPicture: Bool { characters.first?.text == Self.picturePlaceholder }
