@@ -1,5 +1,5 @@
 {
-  "originHash" : "87b972fccb2c09e782db89b5e87d711ed569a996f9f49597959668eafcc86a41",
+  "originHash" : "5188207071896bb6879dcba34767965373277907c6b0f3866896aea99dff6a30",
   "pins" : [
     {
       "identity" : "libwebp-xcode",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scooper4711/tabletop-kit.git",
       "state" : {
-        "revision" : "1f71cd92c7f7cfffc934fb64fbf19d1610dd911b",
-        "version" : "1.61.0"
+        "revision" : "78dab773259acb53f81146e49cca09f49c9fb10b",
+        "version" : "1.64.0"
       }
     }
   ],
