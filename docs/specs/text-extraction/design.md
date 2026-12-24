@@ -120,6 +120,15 @@ labels of form sheets there. `RowLabels` keeps the labels down the side of a
 form that repeats, such as a combat sheet for each creature. A label has its
 value beside it on nearly every page, on the same baseline and equally far
 away; beside a book's side tab, text lines up only by chance.
+In the top and bottom margins a number at either end of a line counts as one
+digit, so that page 9 matches page 10; other numbers are content, such as the
+points at the top of a game's ship cards.
+
+A PDF of a page or two has nothing that repeats, so `FootLines` looks at the
+foot of each page: a line there with a clear gap above it, which doesn't go on
+with a sentence, stays out of the stat block or paragraph above. It becomes a
+paragraph of its own and is never dropped, since it may be text after all. A
+footer right below the text can't be told from its last line and joins it.
 
 `TextFlow.join` rejoins paragraphs and callouts across consecutive pages.
 `TextRenderer` writes `[TextBlock]` as plain text, Markdown or HTML.
