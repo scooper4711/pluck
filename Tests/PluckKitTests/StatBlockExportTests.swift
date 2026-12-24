@@ -1,5 +1,6 @@
 import AppKit
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 @Suite("Copying stat blocks for other apps")
@@ -80,7 +81,7 @@ struct StatBlockExportTests {
     @MainActor
     func copyStatus() throws {
         let pasteboard = MemoryPasteboard()
-        let model = PluckModel(defaults: MemoryDefaults())
+        let model = PluckModel(defaults: InMemorySettingsStorage())
         model.copyStatBlocks([block], to: pasteboard)
         #expect(model.statusMessage == "Copied the stat block for Gwibble (1-2)")
         model.copyStatBlocks([block, block], to: pasteboard)

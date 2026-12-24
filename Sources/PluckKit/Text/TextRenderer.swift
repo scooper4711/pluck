@@ -1,4 +1,5 @@
 import Foundation
+import TablesideShared
 
 /// The markup extracted text is delivered in.
 public enum TextFormat: String, CaseIterable, Identifiable, Sendable {
@@ -35,7 +36,7 @@ public struct TextRenderOptions: Equatable, Sendable {
         self.usesObsidianCallouts = usesObsidianCallouts
     }
 
-    public init(defaults: any DefaultsStore) {
+    public init(defaults: any SettingsStorage) {
         self.init(usesObsidianCallouts: defaults.bool(forKey: Self.obsidianCalloutsDefaultsKey))
     }
 }

@@ -2,6 +2,7 @@ import CoreGraphics
 import Foundation
 import ImageIO
 import libwebp
+import TablesideShared
 import UniformTypeIdentifiers
 
 /// How exported WebP files are compressed.
@@ -19,7 +20,7 @@ public struct WebPOptions: Equatable, Sendable {
         self.quality = min(100, max(0, quality))
     }
 
-    public init(defaults: any DefaultsStore) {
+    public init(defaults: any SettingsStorage) {
         let hasQuality = defaults.object(forKey: Self.qualityDefaultsKey) != nil
         self.init(
             isLossless: defaults.bool(forKey: Self.losslessDefaultsKey),

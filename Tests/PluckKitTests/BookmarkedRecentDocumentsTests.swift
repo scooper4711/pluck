@@ -1,17 +1,18 @@
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 /// The iPad's Open Recent list, kept as bookmarks in the app's settings.
 @MainActor
 @Suite("Bookmarked recent documents")
 struct BookmarkedRecentDocumentsTests {
-    private let defaults: MemoryDefaults
+    private let defaults: InMemorySettingsStorage
     private let store: BookmarkedRecentDocuments
     private let folder: URL
 
     init() throws {
-        defaults = MemoryDefaults()
+        defaults = InMemorySettingsStorage()
         store = BookmarkedRecentDocuments(defaults: defaults)
         folder = try TemporaryDirectory.make()
     }

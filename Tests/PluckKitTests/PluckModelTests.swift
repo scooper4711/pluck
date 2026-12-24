@@ -1,17 +1,18 @@
 import AppKit
 import Foundation
 @testable import PluckKit
+import TablesideShared
 import Testing
 
 /// End-to-end workflows through the model the UI drives.
 @MainActor
 @Suite("App workflows")
 struct PluckModelTests {
-    private let defaults: MemoryDefaults
+    private let defaults: InMemorySettingsStorage
     private let model: PluckModel
 
     init() throws {
-        defaults = MemoryDefaults()
+        defaults = InMemorySettingsStorage()
         defaults.set(true, forKey: WebPOptions.losslessDefaultsKey)
         model = PluckModel(defaults: defaults)
     }
