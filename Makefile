@@ -1,5 +1,5 @@
-.PHONY: build test lint coverage app run install dmg appstore icon ipad-install ipad-simulator ipad-uitests \
-	iphone-simulator iphone-uitests clean
+.PHONY: build test lint lint-staged hooks coverage app run install dmg appstore icon ipad-install ipad-simulator \
+	ipad-uitests iphone-simulator iphone-uitests clean
 
 build:
 	swift build
@@ -9,6 +9,14 @@ test:
 
 lint:
 	swiftlint --strict --quiet
+
+# Lints as CI does, and fails only for the staged files. The pre-commit hook runs it.
+lint-staged:
+	@scripts/lint-staged.sh
+
+# Turns on the pre-commit hook in .githooks for this clone and all its worktrees.
+hooks:
+	git config core.hooksPath .githooks
 
 # Runs the tests and fails when PluckKit's line or region coverage is below 80%.
 coverage:
