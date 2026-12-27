@@ -93,7 +93,7 @@ since AppKit otherwise reads pasted HTML as Latin-1 and garbles the glyphs. Each
 flags, and action glyphs stay as tokens such as `[two-actions]`, so the
 receiving app can rebuild the rules text. `PluckModel.visibleStatBlocks`
 collects the blocks of the shown pages, including those inside boxes, and
-`StatBlockStrip` lists them above the text view. The `format` number is bumped
+`StatBlockStrip` lists them above the text view, each as a button with a copy icon in the accent color. The `format` number is bumped
 only for changes an older reader can't ignore.
 
 ## Overprinted text
