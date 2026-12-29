@@ -197,15 +197,18 @@ Details: [the text design](docs/specs/text-extraction/design.md).
 
 ### The window's state
 
-Each window has one `PluckModel`. An arrow means "calls". Views also read the model directly, to show what is in it.
+Each window has one `PluckModel`. An arrow means "uses". Views also read the model directly, to show what is in it.
 
 ```mermaid
 flowchart TB
     views["Views"] --> actions["AppActions"]
     actions --> model["PluckModel"]
-    model ---> thumbs["PDFPageThumbnailer"]
     model --> source["PDFImageSource"]
+    model --> thumbs["PDFPageThumbnailer"]
     model --> text["PDFTextSource"]
+    source --> pdf["The PDF"]
+    thumbs --> pdf
+    text --> pdf
 ```
 
 | Part | Module | Responsible for | Not responsible for | Owns | Runs |
@@ -223,9 +226,8 @@ Most views are shared. An arrow means "shows".
 flowchart TB
     mac["DocumentWindow (Mac)"] --> detail["DocumentDetail"]
     pad["PadRootView (iPad)"] --> detail
-    detail ---> text["Text or HTML view"]
     detail --> grid["ImageGrid"]
-    detail --> strip["StatBlockStrip"]
+    detail --> text["Text or HTML view, under StatBlockStrip"]
 ```
 
 | Part | Module | Responsible for | Not responsible for | Owns | Runs |
