@@ -13,8 +13,7 @@
   iPad and the iPhone (R8.2).
 - `PluckKit` builds for both. `SystemPasteboard` is `NSPasteboard` or
   `UIPasteboard`; `PasteboardWriter` and `StatBlockExport` write to either, and
-  `FormFieldReader` measures with `NSFont` or `UIFont`. The updater is compiled
-  for the Mac only (R6.4).
+  `FormFieldReader` measures with `NSFont` or `UIFont`.
 - The privacy manifest is `ios/App/PrivacyInfo.xcprivacy`, a file of the iPad
   app's synchronized folder, which `scripts/build-app.sh` copies into the Mac
   bundle (R8.4).
