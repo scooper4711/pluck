@@ -46,6 +46,8 @@ What Pluck shares with the other apps:
 - **It takes** Scrollkeeper's library list, covers and downloaded PDFs. It only reads them.
 - **It gives** stat blocks, as data that apps such as Turnkeeper can paste, and pictures as WebP, PNG and TIFF.
 
+The agreements behind this are written down once for all the apps, in tabletop-kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md): [the shared folder](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder), [Scrollkeeper's links](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-links), [the title list file](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-title-list-file) and [stat blocks](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#stat-blocks).
+
 ## Dependency graph
 
 An arrow means "depends on".
@@ -287,7 +289,7 @@ sequenceDiagram
     participant Folder as Shared folder
     participant Keeper as Scrollkeeper
     Bridge->>Folder: read the list
-    opt no list there
+    opt no list it can read
         Bridge->>Keeper: ask for the list
         Keeper-->>Bridge: a list file
     end
