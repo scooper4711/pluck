@@ -147,6 +147,8 @@ The code is in two parts:
 - `Sources/PluckUI`: the SwiftUI app for both platforms, with AppKit on the Mac and UIKit on the iPad. The entry
   points are `Sources/Pluck` (Mac) and `ios/` (iPad).
 
+[`ARCHITECTURE.md`](ARCHITECTURE.md) shows the parts and how they work together.
+
 ## Documentation
 
 The requirements and design, with known limits, are in [`docs/specs`](docs/specs): one for images and one

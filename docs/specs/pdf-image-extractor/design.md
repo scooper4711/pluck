@@ -30,7 +30,8 @@ and staples the ticket to it. The team ID is kept only in the secrets and the ke
 1. **Scan** (`PDFPageScanner`) — walk a page's content stream with
    `CGPDFScanner`, reporting each image actually painted: `Do` on image
    XObjects, recursion into form XObjects and tiling patterns (`scn`/`SCN`),
-   and inline images (`EI`). Walking painted content rather than the resource
+   and inline images (`EI`), then the appearances of its annotations, such as a
+   picture placed in a form field. Walking painted content rather than the resource
    dictionary matters because many PDFs share one resource dictionary across
    every page.
 2. **Decode** (`PDFImageDecoder`) — turn an image stream into a
@@ -159,4 +160,4 @@ again only while the list shown came from it. Each row shows the cover
 - Separation/DeviceN color spaces are approximated (tint functions are not
   evaluated).
 - Soft-mask `Matte` pre-blending is not undone.
-- Images inside Type 3 fonts and annotations are not reported.
+- Images inside Type 3 fonts are not reported.
