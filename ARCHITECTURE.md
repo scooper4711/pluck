@@ -104,6 +104,7 @@ An arrow means "calls". Each of the four has its own part below.
 
 ### Pictures
 
+All of it is in `PluckKit`.
 How a picture is found. An arrow means "hands its result to".
 
 ```mermaid
@@ -125,13 +126,13 @@ flowchart TB
     writer --> board["PNG and TIFF"]
 ```
 
-| Part | Module | Responsible for | Not responsible for | Owns | Runs |
-| --- | --- | --- | --- | --- | --- |
-| `PDFImageSource`, with the scanner, decoder and map renderer | `PluckKit` | Finding the pictures a page paints, and decoding them | Which pictures are shown or selected | Its open PDF, and what each picture in it decoded to | On any thread, one call at a time behind a lock |
-| `PDFPageThumbnailer` | `PluckKit` | Drawing small previews of pages | The pictures on them | Its own open PDF | The same, with its own lock |
-| `ImageLibrary` | `PluckKit` | Each picture once, with the pages it is on | Full-size pixels | Thumbnails and page numbers | In the model, on the main actor |
-| `Imaging` | `PluckKit` | Rotating, flipping, and encoding as WebP, PNG and TIFF | Where the pixels came from | Nothing | Anywhere |
-| `Export` | `PluckKit` | File names, writing files, filling the pasteboard | Asking the user where to | Nothing | Anywhere; the pasteboard on the main actor |
+| Part | Responsible for | Not responsible for | Owns | Runs |
+| --- | --- | --- | --- | --- |
+| `PDFImageSource`, with the scanner, decoder and map renderer | Finding the pictures a page paints, and decoding them | Which pictures are shown or selected | Its open PDF, and what each picture in it decoded to | On any thread, one call at a time behind a lock |
+| `PDFPageThumbnailer` | Drawing small previews of pages | The pictures on them | Its own open PDF | The same, with its own lock |
+| `ImageLibrary` | Each picture once, with the pages it is on | Full-size pixels | Thumbnails and page numbers | In the model, on the main actor |
+| `Imaging` | Rotating, flipping, and encoding as WebP, PNG and TIFF | Where the pixels came from | Nothing | Anywhere |
+| `Export` | File names, writing files, filling the pasteboard | Asking the user where to | Nothing | Anywhere; the pasteboard on the main actor |
 
 - Two pictures are the same when their decoded pixels are. A border on 300 pages is one picture with 300 pages.
 - Only thumbnails stay in memory. The full picture is decoded again, from its page and its place on that page, when it is copied, dragged, previewed or exported.
@@ -141,7 +142,7 @@ Details: [the picture design](docs/specs/pdf-image-extractor/design.md).
 
 ### Text and stat blocks
 
-A page's text goes through four stages. An arrow means "hands its result to", in all three diagrams.
+All of it is in `PluckKit`, except the kit's `PageFontReader`. A page's text goes through four stages. An arrow means "hands its result to", in all three diagrams.
 
 ```mermaid
 flowchart TB
@@ -182,13 +183,13 @@ flowchart TB
     blocks --> export["StatBlockExport"]
 ```
 
-| Part | Module | Responsible for | Not responsible for | Owns | Runs |
-| --- | --- | --- | --- | --- | --- |
-| `PDFTextSource` | `PluckKit` | Running these steps for one page at a time | Which pages are shown | Its open PDF, the document's profile and each finished page | On any thread, one call at a time behind a lock |
-| `PageLayout` | `PluckKit` | The order: stat blocks, then boxes, then columns | What a line means | Nothing | Inside `PDFTextSource` |
-| `TextBlock` | `PluckKit` | What the text is: heading, paragraph, box or stat block | Any output format | Nothing | Plain values, anywhere |
-| `TextRenderer` | `PluckKit` | Plain text, Markdown and HTML | Finding structure | Nothing | Anywhere |
-| `StatBlockExport` | `PluckKit` | The data other apps paste | Making a creature of it: the receiving app does that | The format's number | Anywhere; the pasteboard on the main actor |
+| Part | Responsible for | Not responsible for | Owns | Runs |
+| --- | --- | --- | --- | --- |
+| `PDFTextSource` | Running these steps for one page at a time | Which pages are shown | Its open PDF, the document's profile and each finished page | On any thread, one call at a time behind a lock |
+| `PageLayout` | The order: stat blocks, then boxes, then columns | What a line means | Nothing | Inside `PDFTextSource` |
+| `TextBlock` | What the text is: heading, paragraph, box or stat block | Any output format | Nothing | Plain values, anywhere |
+| `TextRenderer` | Plain text, Markdown and HTML | Finding structure | Nothing | Anywhere |
+| `StatBlockExport` | The data other apps paste | Making a creature of it: the receiving app does that | The format's number | Anywhere; the pasteboard on the main actor |
 
 The order matters. Stat blocks are claimed first, because the lines that divide their sections would otherwise look like the edges of a callout.
 
@@ -202,8 +203,8 @@ Each window has one `PluckModel`. An arrow means "calls". Views also read the mo
 flowchart TB
     views["Views"] --> actions["AppActions"]
     actions --> model["PluckModel"]
+    model ---> thumbs["PDFPageThumbnailer"]
     model --> source["PDFImageSource"]
-    model --> thumbs["PDFPageThumbnailer"]
     model --> text["PDFTextSource"]
 ```
 
@@ -222,8 +223,8 @@ Most views are shared. An arrow means "shows".
 flowchart TB
     mac["DocumentWindow (Mac)"] --> detail["DocumentDetail"]
     pad["PadRootView (iPad)"] --> detail
+    detail ---> text["Text or HTML view"]
     detail --> grid["ImageGrid"]
-    detail --> text["Text or HTML view"]
     detail --> strip["StatBlockStrip"]
 ```
 
