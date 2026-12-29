@@ -48,37 +48,23 @@ What Pluck shares with the other apps:
 
 ## Dependency graph
 
-An arrow means "depends on". First Pluck's own targets:
+An arrow means "depends on".
 
 ```mermaid
 flowchart TB
     mac["Pluck (Mac)"] --> ui["PluckUI"]
     ios["Pluck-iPad"] --> ui
-    ui --> kit["PluckKit"]
-    tests["PluckKitTests"] --> kit
-```
-
-Then what `PluckUI` depends on besides `PluckKit`:
-
-```mermaid
-flowchart TB
-    ui["PluckUI"] --> notices["AppNotices"]
+    tests["PluckKitTests"] --> kit["PluckKit"]
+    ui --> kit
+    ui --> notices["AppNotices"]
     ui --> shared["TablesideShared"]
-```
-
-And what `PluckKit` depends on. `PageFonts` itself depends on `PDFObjects`, inside the kit.
-
-```mermaid
-flowchart TB
-    kit["PluckKit"] --> fonts["PageFonts"]
+    kit --> shared
+    kit --> fonts["PageFonts"]
     kit --> objects["PDFObjects"]
-    kit --> shared["TablesideShared"]
-    fonts --> objects
-    shared ~~~ webp["libwebp"]
-    kit --> webp
+    kit --> webp["libwebp"]
 ```
 
-`PluckKitTests` also depends on `TablesideShared` and `libwebp`. The graph comes from this command, which prints one line for each arrow between Pluck's own targets and to the packages it uses:
+`PluckKitTests` also depends on `TablesideShared` and `libwebp`, left out here to keep the arrows apart. The graph comes from this command, which prints one line for each arrow between Pluck's own targets and to the packages it uses:
 
 ```sh
 swift package dump-package | jq -r '.targets[] | .name as $t | .dependencies[]
@@ -89,19 +75,23 @@ swift package dump-package | jq -r '.targets[] | .name as $t | .dependencies[]
 
 ### Inside PluckKit
 
-`PluckKit` is one module, so the compiler doesn't guard the borders between its folders. An arrow means "uses types of". `Model` uses `Text`, `Export`, `PDF` and `Imaging`, and those four use each other like this:
+`PluckKit` is one module, so the compiler doesn't guard the borders between its folders. An arrow means "uses types of". The point here is the one arrow that goes the wrong way:
 
 ```mermaid
 flowchart TB
-    text["Text"] --> export["Export"]
-    text --> pdf["PDF"]
+    model["Model"] --> text["Text"]
+    model --> export["Export"]
+    model --> pdf["PDF"]
+    model --> imaging["Imaging"]
+    text --> export
+    text --> pdf
     export --> pdf
-    export --> imaging["Imaging"]
+    export --> imaging
     pdf --> imaging
-    pdf -.-> model["Model"]
+    pdf -.-> model
 ```
 
-The dotted arrow goes the wrong way: `PDFImageSource` makes `ExtractedImage`, which lives in `Model`. `Text` uses only one thing of `Export`, the `Pasteboard` protocol, and one thing of `PDF`, opening and unlocking the file. Two things are left out: `PluckError`, which most folders throw, and the folder `Scrollkeeper`, which holds only Pluck's settings for the kit's bridge.
+That is the dotted one: `PDFImageSource` makes `ExtractedImage`, which lives in `Model`. `Text` uses only one thing of `Export`, the `Pasteboard` protocol, and one thing of `PDF`, opening and unlocking the file. Two things are left out: `PluckError`, which most folders throw, and the folder `Scrollkeeper`, which holds only Pluck's settings for the kit's bridge.
 
 ## Subsystems
 
