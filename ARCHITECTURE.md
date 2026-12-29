@@ -4,11 +4,11 @@ How Pluck is built today, read from the code at commit `20b969a`. What the app m
 
 ## In short
 
-Pluck opens a PDF and gets the pictures, the text and the stat blocks out of it. It is one app for the Mac, the iPad and the iPhone. All the logic is in one library, `PluckKit`, and everything on screen is in another, `PluckUI`. Nothing it finds in a PDF is kept: it lives as long as the window shows that PDF, and leaves the app only when the user copies, drags or exports it. Pluck has no server, no account and no sync.
+Pluck opens a PDF and gets the pictures, the text and the stat blocks out of it. It is one app for the Mac, the iPad and the iPhone. One library holds the logic, another everything on screen. Nothing it finds in a PDF is kept: it lives as long as the window shows that PDF, and leaves the app only when the user copies, drags or exports it. Pluck has no server, no account and no sync.
 
 ## Components
 
-First the app and its surroundings. An arrow means "sends data to".
+What is around the app. An arrow means "sends data to".
 
 ```mermaid
 flowchart TB
@@ -19,18 +19,14 @@ flowchart TB
     out --> others["Other apps"]
 ```
 
-Then what the app is made of. An arrow means "uses".
+Inside the app:
 
-```mermaid
-flowchart TB
-    ui["PluckUI: the screens"] --> kit["PluckKit: the logic"]
-    ui --> toolkit["tabletop-kit"]
-    kit --> toolkit
-    kit --> webp["libwebp"]
-    kit --> apple["PDFKit, Core Graphics"]
-```
+| Library | What it holds |
+| --- | --- |
+| `PluckKit` | All the logic: finding, decoding, turning, exporting, and each window's state |
+| `PluckUI` | Everything on screen, for all three devices |
 
-| Part | What Pluck uses it for |
+| From outside | What Pluck uses it for |
 | --- | --- |
 | `PageFonts` | The real font of each piece of text on a page, and the shapes, pictures and lines drawn there |
 | `PDFObjects` | Reading dictionaries and streams inside a PDF |
@@ -56,24 +52,24 @@ An arrow means "depends on".
 flowchart TB
     mac["Pluck (Mac)"] --> ui["PluckUI"]
     ios["Pluck-iPad"] --> ui
-    tests["PluckKitTests"] --> kit["PluckKit"]
-    ui --> kit
+    ui --> kit["PluckKit"]
     ui --> notices["AppNotices"]
     ui --> shared["TablesideShared"]
     kit --> shared
-    kit --> fonts["PageFonts"]
     kit --> objects["PDFObjects"]
+    kit --> fonts["PageFonts"]
+    fonts --> objects
     kit --> webp["libwebp"]
 ```
 
-`PluckKitTests` also depends on `TablesideShared` and `libwebp`, left out here to keep the arrows apart. The graph comes from this command, which prints one line for each arrow between Pluck's own targets and to the packages it uses:
+This command prints one line for each arrow, and three for `PluckKitTests`, which depends on `PluckKit`, `TablesideShared` and `libwebp`:
 
 ```sh
 swift package dump-package | jq -r '.targets[] | .name as $t | .dependencies[]
   | "\($t) -> \((.byName // .product // .target)[0])"'
 ```
 
-`Pluck-iPad` is the app for the iPad and the iPhone. It is in `ios/Pluck.xcodeproj`, not in `Package.swift`. Both entry points only start `PluckApp`. The UI tests in `ios/UITests` import neither library: they drive the finished app.
+`Pluck-iPad`, for the iPad and the iPhone, isn't in its output: it is in `ios/Pluck.xcodeproj`. Nor is the arrow from `PageFonts` to `PDFObjects`, which is the kit's own. Both entry points only start `PluckApp`. The UI tests in `ios/UITests` import neither library: they drive the finished app.
 
 ### Inside PluckKit
 
@@ -129,13 +125,13 @@ flowchart TB
     writer --> board["PNG and TIFF"]
 ```
 
-| Part | Responsible for | Not responsible for | Owns | Runs |
-| --- | --- | --- | --- | --- |
-| `PDFImageSource`, with the scanner, decoder and map renderer | Finding the pictures a page paints, and decoding them | Which pictures are shown or selected | Its open PDF, and what each picture in it decoded to | On any thread, one call at a time behind a lock |
-| `PDFPageThumbnailer` | Drawing small previews of pages | The pictures on them | Its own open PDF | The same, with its own lock |
-| `ImageLibrary` | Each picture once, with the pages it is on | Full-size pixels | Thumbnails and page numbers | In the model, on the main actor |
-| `Imaging` | Rotating, flipping, and encoding as WebP, PNG and TIFF | Where the pixels came from | Nothing | Anywhere |
-| `Export` | File names, writing files, filling the pasteboard | Asking the user where to | Nothing | Anywhere; the pasteboard on the main actor |
+| Part | Module | Responsible for | Not responsible for | Owns | Runs |
+| --- | --- | --- | --- | --- | --- |
+| `PDFImageSource`, with the scanner, decoder and map renderer | `PluckKit` | Finding the pictures a page paints, and decoding them | Which pictures are shown or selected | Its open PDF, and what each picture in it decoded to | On any thread, one call at a time behind a lock |
+| `PDFPageThumbnailer` | `PluckKit` | Drawing small previews of pages | The pictures on them | Its own open PDF | The same, with its own lock |
+| `ImageLibrary` | `PluckKit` | Each picture once, with the pages it is on | Full-size pixels | Thumbnails and page numbers | In the model, on the main actor |
+| `Imaging` | `PluckKit` | Rotating, flipping, and encoding as WebP, PNG and TIFF | Where the pixels came from | Nothing | Anywhere |
+| `Export` | `PluckKit` | File names, writing files, filling the pasteboard | Asking the user where to | Nothing | Anywhere; the pasteboard on the main actor |
 
 - Two pictures are the same when their decoded pixels are. A border on 300 pages is one picture with 300 pages.
 - Only thumbnails stay in memory. The full picture is decoded again, from its page and its place on that page, when it is copied, dragged, previewed or exported.
@@ -145,7 +141,7 @@ Details: [the picture design](docs/specs/pdf-image-extractor/design.md).
 
 ### Text and stat blocks
 
-A page's text goes through three stages. An arrow means "hands its result to", in all three diagrams.
+A page's text goes through four stages. An arrow means "hands its result to", in all three diagrams.
 
 ```mermaid
 flowchart TB
@@ -186,13 +182,13 @@ flowchart TB
     blocks --> export["StatBlockExport"]
 ```
 
-| Part | Responsible for | Not responsible for | Owns | Runs |
-| --- | --- | --- | --- | --- |
-| `PDFTextSource` | Running these steps for one page at a time | Which pages are shown | Its open PDF, the document's profile and each finished page | On any thread, one call at a time behind a lock |
-| `PageLayout` | The order: stat blocks, then boxes, then columns | What a line means | Nothing | Inside `PDFTextSource` |
-| `TextBlock` | What the text is: heading, paragraph, box or stat block | Any output format | Nothing | Plain values, anywhere |
-| `TextRenderer` | Plain text, Markdown and HTML | Finding structure | Nothing | Anywhere |
-| `StatBlockExport` | The data other apps paste | Making a creature of it: the receiving app does that | The format's number | Anywhere; the pasteboard on the main actor |
+| Part | Module | Responsible for | Not responsible for | Owns | Runs |
+| --- | --- | --- | --- | --- | --- |
+| `PDFTextSource` | `PluckKit` | Running these steps for one page at a time | Which pages are shown | Its open PDF, the document's profile and each finished page | On any thread, one call at a time behind a lock |
+| `PageLayout` | `PluckKit` | The order: stat blocks, then boxes, then columns | What a line means | Nothing | Inside `PDFTextSource` |
+| `TextBlock` | `PluckKit` | What the text is: heading, paragraph, box or stat block | Any output format | Nothing | Plain values, anywhere |
+| `TextRenderer` | `PluckKit` | Plain text, Markdown and HTML | Finding structure | Nothing | Anywhere |
+| `StatBlockExport` | `PluckKit` | The data other apps paste | Making a creature of it: the receiving app does that | The format's number | Anywhere; the pasteboard on the main actor |
 
 The order matters. Stat blocks are claimed first, because the lines that divide their sections would otherwise look like the edges of a callout.
 
@@ -211,12 +207,12 @@ flowchart TB
     model --> text["PDFTextSource"]
 ```
 
-| Part | Responsible for | Not responsible for | Owns | Runs |
-| --- | --- | --- | --- | --- |
-| `PluckModel` | What one window shows, the selection, rotations, copying and exporting | Panels, sheets and alerts | The pictures and text found so far, and what the user did with them | Main actor; hands slow work to background tasks |
-| `AppActions` | What a menu item or button does | Any state | Nothing | Main actor |
-| `DocumentRouter`, Mac only | Handing each PDF the user opens to a window | Reading it | The PDFs still waiting | Main actor |
-| `RecentDocuments` | The Open Recent list | Opening a PDF | The list's order | Main actor |
+| Part | Module | Responsible for | Not responsible for | Owns | Runs |
+| --- | --- | --- | --- | --- | --- |
+| `PluckModel` | `PluckKit` | What one window shows, the selection, rotations, copying and exporting | Panels, sheets and alerts | The pictures and text found so far, and what the user did with them | Main actor; hands slow work to background tasks |
+| `AppActions` | `PluckUI` | What a menu item or button does | Any state | Nothing | Main actor |
+| `DocumentRouter`, Mac only | `PluckKit` | Handing each PDF the user opens to a window | Reading it | The PDFs still waiting | Main actor |
+| `RecentDocuments` | `PluckKit` | The Open Recent list | Opening a PDF | The list's order | Main actor |
 
 ### The screens
 
@@ -231,12 +227,12 @@ flowchart TB
     detail --> strip["StatBlockStrip"]
 ```
 
-| Part | Responsible for | Not responsible for | Owns | Runs |
-| --- | --- | --- | --- | --- |
-| Shared views | The page list, the text, the stat blocks, settings, the Scrollkeeper list | What a command does | How they look, such as a search text | Main actor |
-| `AppDelegate`, Mac only | Files and links that macOS hands to Pluck | Showing them | The router, the recent list and the Scrollkeeper bridge | Main actor |
-| `PadPresenter`, iPad and iPhone | Which sheet or file browser is up | Doing the work behind it | Access to the open PDF, when iOS grants it only for a while | Main actor |
-| `ImageDragWriter`, Mac only | Pictures dragged out | Which are selected | The drag in progress | Main thread; writes files on a queue of its own |
+| Part | Module | Responsible for | Not responsible for | Owns | Runs |
+| --- | --- | --- | --- | --- | --- |
+| Shared views | `PluckUI` | The page list, the text, the stat blocks, settings, the Scrollkeeper list | What a command does | How they look, such as a search text | Main actor |
+| `AppDelegate`, Mac only | `PluckUI` | Files and links that macOS hands to Pluck | Showing them | The router, the recent list and the Scrollkeeper bridge | Main actor |
+| `PadPresenter`, iPad and iPhone | `PluckUI` | Which sheet or file browser is up | Doing the work behind it | Access to the open PDF, when iOS grants it only for a while | Main actor |
+| `ImageDragWriter`, Mac only | `PluckUI` | Pictures dragged out | Which are selected | The drag in progress | Main thread; writes files on a queue of its own |
 
 `AppActions`, `ImageGrid` and `PluckToolbar` exist once for each platform, under the same name and with the same functions where the shared views need them. Only one of each is compiled, so the shared views don't have to know which. On the Mac the grid is AppKit's, for selecting with a rubber band and dragging several files. The Mac asks with a panel at once. On the iPad, `AppActions` only notes in `PadPresenter` what to present, and the window presents it.
 
@@ -250,10 +246,9 @@ An arrow means "calls", and a dotted one "answers", in all of these.
 
 ```mermaid
 sequenceDiagram
-    actor User
     participant Model as PluckModel
     participant Source as PDFImageSource
-    User->>Model: open a PDF
+    Note over Model: the user opens a PDF
     Model->>Source: open and unlock
     loop each page, in the background
         Model->>Source: scan the page
@@ -312,7 +307,7 @@ On the iPad and iPhone, Pluck reads only the shared folder. For a title that isn
 
 ## Rules that hold it together
 
-- **`PluckKit` never imports SwiftUI, and knows no window.** AppKit and UIKit appear in it only for the pasteboard, fonts of form fields and item providers.
+- **`PluckKit` never imports SwiftUI.** AppKit and UIKit appear in it only for the pasteboard, fonts of form fields and item providers.
 - **Logic goes into `PluckKit`, where it is unit tested.** `PluckUI` is kept thin and counts for no test coverage.
 - **What touches the system comes in from outside**: the pasteboard, the settings and the recent-documents list each have a protocol, so tests can use one in memory.
 - **A PDF is opened once for each job.** Pictures, thumbnails and text each open it for themselves, with a lock around it, so they can run at the same time.
@@ -339,7 +334,7 @@ Pluck keeps nothing in iCloud or the Keychain. The names of the settings and the
 
 ## Loose ends
 
-The code hasn't sprawled, so there is no second plan here for where it should go. Three things are less tidy than the rest:
+The code hasn't sprawled, so there is no plan here for where it should go. Three things are less tidy than the rest:
 
 - **`PDF` and `Model` depend on each other**, through `ExtractedImage`. Moving that type out of `Model` would untie them.
 - **Nothing checks that both platforms' `AppActions` match.** A function missing on one shows up only when that platform is built.
