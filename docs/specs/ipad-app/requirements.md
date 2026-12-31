@@ -31,6 +31,12 @@ and how things leave the app.
   pages can be selected without a keyboard. Show All Pages clears the selection.
 - R2.3 The main view shows the images, or the text, of the selected pages, or of
   every page when none is selected, as on the Mac.
+- R2.4 With no page selected, the foot of the page list says what a tap does:
+  "Tap pages to see only those" ("Click" on the Mac). Show All Pages takes its
+  place once a page is selected. A PDF of one page has no such line.
+- R2.5 With pages selected, the status bar says that the rest is hidden: "1 of
+  3 images · page 2 only", "3 of 12 images · 4 pages chosen", or for the text
+  "2 of 12 pages". What doesn't fit on one line wraps, as with large text.
 
 ## R3 Images
 - R3.1 The images are shown in a grid over a checkerboard, each with its pixel

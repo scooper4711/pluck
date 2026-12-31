@@ -98,8 +98,9 @@ final class DocumentUITests: PluckUITestCase {
         launchWithSample()
         let secondPage = app.buttons["Page 2, 1 image"]
         XCTAssertTrue(secondPage.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(status("Tap pages to see only those").exists, app.debugDescription)
         secondPage.tap()
-        XCTAssertTrue(status("1 images").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(status("1 of 3 images · page 2 only").waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(secondPage.isSelected)
         keepScreenshot("Page 2 selected")
         app.buttons["Show All Pages"].tap()

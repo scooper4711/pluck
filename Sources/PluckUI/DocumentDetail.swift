@@ -70,23 +70,42 @@ struct DocumentDetail: View {
 private struct StatusBar: View {
     let model: PluckModel
 
+    /// On one line where that fits; otherwise, as with large text on a phone, in as many as it takes.
     var body: some View {
-        HStack(spacing: 12) {
-            Text(model.mode == .images ? imageSummary : textSummary)
-            if let progress {
-                ProgressView(value: Double(progress.done), total: Double(max(model.pageCount, 1)))
-                    .frame(width: 120)
-                Text("\(progress.label) page \(progress.done) of \(model.pageCount)")
+        // Once for both: the text's word count renders all of the text.
+        let summary = summary
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(summary)
+                progressReport
+                Spacer()
+                Text(model.statusMessage)
             }
-            Spacer()
-            Text(model.statusMessage)
+            .lineLimit(1)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(summary)
+                progressReport
+                if !model.statusMessage.isEmpty { Text(model.statusMessage) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .lineLimit(1)
         .font(.callout)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(.bar)
+    }
+
+    private var summary: String {
+        model.mode == .images ? model.imageSummary : model.textSummary
+    }
+
+    @ViewBuilder private var progressReport: some View {
+        if let progress {
+            ProgressView(value: Double(progress.done), total: Double(max(model.pageCount, 1)))
+                .frame(width: 120)
+            Text("\(progress.label) page \(progress.done) of \(model.pageCount)")
+        }
     }
 
     /// The work still running for the mode on show, if any.
@@ -95,19 +114,6 @@ private struct StatusBar: View {
         case .images: model.phase == .scanning ? ("Scanning", model.scannedPageCount) : nil
         case .text: model.isLoadingText ? ("Reading", model.pageTexts.count) : nil
         }
-    }
-
-    private var imageSummary: String {
-        var parts = ["\(model.visibleImages.count) images"]
-        if !model.selectedImages.isEmpty { parts.append("\(model.selectedImages.count) selected") }
-        if model.library.failureCount > 0 { parts.append("\(model.library.failureCount) unreadable") }
-        return parts.joined(separator: " · ")
-    }
-
-    private var textSummary: String {
-        let pages = model.visibleTextPageCount
-        let words = model.visibleText.split { $0.isWhitespace }.count
-        return "\(pages) \(pages == 1 ? "page" : "pages") · \(words) words · \(model.textFormat.displayName)"
     }
 }
 

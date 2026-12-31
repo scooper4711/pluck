@@ -79,7 +79,12 @@ public final class PluckModel {
     // MARK: - Derived state
 
     public var visibleImages: [ExtractedImage] {
-        library.images(onPages: selectedPages).filter { $0.longestSide >= minimumDimension }
+        images(onPages: selectedPages)
+    }
+
+    /// The images on the pages, or on every page when there are none, without those hidden for their size.
+    func images(onPages pages: Set<Int>) -> [ExtractedImage] {
+        library.images(onPages: pages).filter { $0.longestSide >= minimumDimension }
     }
 
     /// Selected images that are currently shown, in display order.

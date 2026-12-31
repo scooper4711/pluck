@@ -30,6 +30,8 @@ final class PhoneLayoutUITests: PluckUITestCase {
     func testChoosingPagesAndComingBack() {
         launchWithSample(.portrait)
         app.buttons["BackButton"].tap()
+        XCTAssertTrue(status("Tap pages to see only those").waitForExistence(timeout: 10), app.debugDescription)
+        keepScreenshot("iPhone pages, none chosen")
         let secondPage = app.buttons["Page 2, 1 image"]
         XCTAssertTrue(secondPage.waitForExistence(timeout: 10), app.debugDescription)
         // A short screen, such as the iPhone Duo's, has the row under the footer with Done: scroll it up first.
@@ -40,7 +42,9 @@ final class PhoneLayoutUITests: PluckUITestCase {
         secondPage.tap()
         keepScreenshot("iPhone pages")
         app.buttons["Done"].tap()
-        XCTAssertTrue(status("1 images").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(status("1 of 3 images · page 2 only").waitForExistence(timeout: 5),
+                      app.debugDescription)
+        keepScreenshot("iPhone images of page 2")
     }
 
     func testShowPageInSidebarGoesToThePages() {
