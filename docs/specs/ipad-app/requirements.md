@@ -36,7 +36,8 @@ and how things leave the app.
   place once a page is selected. A PDF of one page has no such line.
 - R2.5 With pages selected, the status bar says that the rest is hidden: "1 of
   3 images · page 2 only", "3 of 12 images · 4 pages chosen", or for the text
-  "2 of 12 pages". What doesn't fit on one line wraps, as with large text.
+  "2 of 12 pages". What doesn't fit on one line wraps. Its text grows with
+  the reader's text size up to a limit, so that it never covers the images.
 
 ## R3 Images
 - R3.1 The images are shown in a grid over a checkerboard, each with its pixel

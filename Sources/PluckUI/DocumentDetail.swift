@@ -69,6 +69,8 @@ struct DocumentDetail: View {
 
 private struct StatusBar: View {
     let model: PluckModel
+    /// Compact on an iPhone on its side.
+    @Environment(\.verticalSizeClass) private var heightClass
 
     /// On one line where that fits; otherwise, as with large text on a phone, in as many as it takes.
     var body: some View {
@@ -90,10 +92,17 @@ private struct StatusBar: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(.callout)
+        .dynamicTypeSize(...largestText)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(.bar)
+    }
+
+    /// Text grows with the reader's setting, but not so far that the bar covers the images: at the largest size
+    /// it filled an iPhone SE on its side.
+    private var largestText: DynamicTypeSize {
+        heightClass == .compact ? .xxxLarge : .accessibility2
     }
 
     private var summary: String {
