@@ -79,6 +79,24 @@ struct PluckModelTests {
         #expect(sizes == ["8x8", "2x1", "1x1"])
     }
 
+    @Test("The summary says when choosing pages hides images")
+    func imageSummary() async throws {
+        try await openSample()
+        #expect(model.imageSummary == "3 images")
+
+        model.selectedPages = [2]
+        #expect(model.imageSummary == "1 of 3 images · page 3 only")
+        model.selectedPages = [0, 2]
+        select(width: 2)
+        #expect(model.imageSummary == "2 of 3 images · 2 pages chosen · 1 selected")
+
+        // Images hidden for their size aren't counted as hidden by the pages.
+        model.minimumDimension = 4
+        #expect(model.imageSummary == "1 of 1 image · 2 pages chosen")
+        model.selectedPages = []
+        #expect(model.imageSummary == "1 image")
+    }
+
     @Test("Revealing an image's page asks the navigator for it without touching the selection")
     func revealPage() async throws {
         try await openSample()

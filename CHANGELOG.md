@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - About shows Pluck's version and build on the iPad and iPhone
 
 ### Changed
+- The page list says that choosing pages shows only those, and the line under the images or text says when some are
+  left out, such as "3 of 12 images · 4 pages chosen"
 - Removed the Mac's Check for Updates command and its launch check: the App Store and TestFlight keep Pluck up to date
 - The stat block names above the text look like buttons, with a copy icon: a tap copies that stat block
 

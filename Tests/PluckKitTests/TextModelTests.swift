@@ -31,6 +31,14 @@ struct TextModelTests {
         await model.loadText()
     }
 
+    @Test("The summary says when choosing pages hides text")
+    func textSummary() async throws {
+        try await openSample()
+        #expect(model.textSummary == "3 pages · 22 words · Markdown")  // With the heading's "#".
+        model.selectedPages = [1]
+        #expect(model.textSummary == "1 of 3 pages · 8 words · Markdown")
+    }
+
     @Test("Text is extracted for every page and shown as Markdown by default")
     func loadsText() async throws {
         try await openSample()

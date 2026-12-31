@@ -62,15 +62,15 @@ struct PageSidebar: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let done {
                 HStack {
-                    showAllPages
+                    chosenPages
                     Spacer()
                     Button("Done", action: done).bold()
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .background(.bar)
-            } else if !model.selectedPages.isEmpty {
-                showAllPages
+            } else if offersChoice {
+                chosenPages
                     .frame(maxWidth: .infinity)
                     .padding(8)
                     .background(.bar)
@@ -78,14 +78,28 @@ struct PageSidebar: View {
         }
     }
 
-    @ViewBuilder private var showAllPages: some View {
+    /// A document of one page has nothing to choose from.
+    private var offersChoice: Bool { model.pageCount > 1 || !model.selectedPages.isEmpty }
+
+    /// Says what choosing a page does, and once one is chosen, offers the way back.
+    @ViewBuilder private var chosenPages: some View {
         if !model.selectedPages.isEmpty {
             Button("Show All Pages") { model.selectedPages = [] }
                 #if os(macOS)
                 .buttonStyle(.link)
                 #endif
+        } else if offersChoice {
+            Text(Self.choosingHint)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
+
+    #if os(macOS)
+    private static let choosingHint = "Click pages to see only those"
+    #else
+    private static let choosingHint = "Tap pages to see only those"
+    #endif
 }
 
 extension PageSidebar {
@@ -108,6 +122,8 @@ extension PageSidebar {
                     .listRowBackground(isSelected ? Color.accentColor.opacity(0.25) : Color.clear)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+                    .accessibilityHint(isSelected ? "Takes this page out of the ones shown"
+                                       : "Shows only the pages you choose")
             }
         }
     }
