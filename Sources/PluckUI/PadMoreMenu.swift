@@ -29,7 +29,9 @@ struct MoreMenu: View, Equatable {
     /// Where a choice is written.
     let model: PluckModel
     let presenter: PadPresenter
-    @Binding var thumbnailSize: Double
+    /// In a closure: a binding to the stored size would draw the menu again at every write to the user defaults, such
+    /// as Open Recent's when a PDF has been read.
+    let setThumbnailSize: (Double) -> Void
 
     nonisolated static func == (one: Self, other: Self) -> Bool {
         one.values == other.values
@@ -54,7 +56,7 @@ struct MoreMenu: View, Equatable {
             .disabled(!values.hasImages)
         Button("Deselect All", systemImage: "circle") { model.selectedImageIDs = [] }
             .disabled(!values.hasSelection)
-        Picker("Thumbnail Size", selection: Binding { values.thumbnailSize } set: { thumbnailSize = $0 }) {
+        Picker("Thumbnail Size", selection: Binding { values.thumbnailSize } set: { setThumbnailSize($0) }) {
             ForEach(ThumbnailSize.allCases) { size in
                 Text(size.title).tag(size.rawValue)
             }

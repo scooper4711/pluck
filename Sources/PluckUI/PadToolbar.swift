@@ -38,7 +38,7 @@ struct PluckToolbar: ToolbarContent {
         }
         ToolbarItem(placement: .topBarTrailing) {
             MoreMenu(values: MoreMenu.Values(model: model, thumbnailSize: thumbnailSize), model: model,
-                     presenter: actions.presenter, thumbnailSize: $thumbnailSize)
+                     presenter: actions.presenter, setThumbnailSize: { thumbnailSize = $0 })
                 .equatable()
         }
     }
