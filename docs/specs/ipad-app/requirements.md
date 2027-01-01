@@ -105,6 +105,8 @@ and how things leave the app.
   flips and Quick Look (⌘Y).
 - R7.2 Select All (⌘A) selects every image shown. Over the text, and in a
   search field, it selects the text instead, as the system does.
+- R7.3 The on-screen keyboard comes up only where there is text to type, not
+  with a menu opened over the images.
 
 ## R8 Layout and packaging
 - R8.1 The sidebar, grid, text and toolbar fit in landscape and portrait.

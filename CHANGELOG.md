@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Text comes out in the right order on many rulebook pages where traits, headings and the ends of paragraphs were mixed up
 - A header or footer with a page number is left out on every page, also from page 10 on, and no longer cuts a stat
   block short
+- The on-screen keyboard no longer comes up with a menu, such as More, while a PDF's images are shown
 
 ## [2.1.1] - 2026-12-17
 
