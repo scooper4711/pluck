@@ -133,3 +133,6 @@ there, and `PhoneLayoutUITests` covers R9.
 `MoreMenu` is drawn again only when one of its own values changes. The toolbar
 is drawn again with every page read, and iOS closes an open submenu when its
 menu is drawn again.
+The app holds the list of recent documents without watching it, for the same
+reason: a PDF that has been read joins the list, and a watching app would then
+draw its scene and commands again. `OpenRecentMenu` watches the list itself.

@@ -29,8 +29,6 @@ struct MoreMenu: View, Equatable {
     /// Where a choice is written.
     let model: PluckModel
     let presenter: PadPresenter
-    /// In a closure: a binding to the stored size would draw the menu again at every write to the user defaults, such
-    /// as Open Recent's when a PDF has been read.
     let setThumbnailSize: (Double) -> Void
 
     nonisolated static func == (one: Self, other: Self) -> Bool {

@@ -7,7 +7,9 @@ import TablesideShared
 
 /// The iPad app: each window shows one PDF, and opening another replaces it. `ios/App` starts it.
 public struct PluckApp: App {
-    @StateObject private var recents = RecentDocuments(store: BookmarkedRecentDocuments())
+    /// Held but not watched, so not a `@StateObject`: that would make the scene and its commands again when a PDF that
+    /// has been read joins the list, and iOS then closes an open submenu. Open Recent's menu watches the list itself.
+    @State private var recents = RecentDocuments(store: BookmarkedRecentDocuments())
 
     public init() {
         ImageDrag.removeLeftovers()
