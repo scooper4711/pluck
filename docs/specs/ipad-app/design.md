@@ -131,5 +131,5 @@ Open, the switch and More. The UI tests run on an iPhone simulator with
 there, and `PhoneLayoutUITests` covers R9.
 
 `MoreMenu` is drawn again only when one of its own values changes. The toolbar
-is drawn again with every page read, and an iPhone closes an open submenu when
-its menu is drawn again.
+is drawn again with every page read, and iOS closes an open submenu when its
+menu is drawn again.

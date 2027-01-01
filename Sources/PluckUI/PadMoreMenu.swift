@@ -2,8 +2,8 @@
 import PluckKit
 import SwiftUI
 
-/// The toolbar's More menu, drawn again only when one of its values changes: an iPhone closes an open submenu when
-/// its menu is drawn again, and the toolbar is drawn again with every page read from a PDF.
+/// The toolbar's More menu, drawn again only when one of its values changes: iOS closes an open submenu when its
+/// menu is drawn again, and the toolbar is drawn again with every page read from a PDF.
 struct MoreMenu: View, Equatable {
     /// What the menu shows. Its body reads these, never the model, whose every change would draw it again.
     struct Values: Equatable {
