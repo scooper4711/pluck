@@ -21,6 +21,14 @@ final class DocumentUITests: PluckUITestCase {
         XCTAssertTrue(status("3 images").waitForExistence(timeout: 5), app.debugDescription)
     }
 
+    func testAMenuOverTheImagesBringsNoKeyboard() {
+        launchWithSample()
+        app.buttons["More"].tap()
+        XCTAssertTrue(app.buttons["Settings…"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 3), "A keyboard came up with the menu")
+        keepScreenshot("More menu over the images")
+    }
+
     func testCommandASelectsEveryImageButNotFromTheText() {
         launchWithSample()
         // The simulator drops the first key after a launch, so one that does nothing goes first.

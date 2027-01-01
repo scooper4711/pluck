@@ -78,6 +78,10 @@ private struct SelectAllResponder: UIViewRepresentable {
 
         override var canBecomeFirstResponder: Bool { true }
 
+        /// Empty, so that no keyboard comes up: without this, iOS shows one when a menu opens over the grid.
+        private let noKeyboard = UIView()
+        override var inputView: UIView? { noKeyboard }
+
         /// ⌘A with a hardware keyboard, ahead of the system's own, which would look for text to select.
         override var keyCommands: [UIKeyCommand]? {
             let command = UIKeyCommand(input: "a", modifierFlags: .command, action: #selector(selectAll(_:)))
