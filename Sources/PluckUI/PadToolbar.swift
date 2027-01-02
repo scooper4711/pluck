@@ -37,7 +37,9 @@ struct PluckToolbar: ToolbarContent {
             modeTools
         }
         ToolbarItem(placement: .topBarTrailing) {
-            moreMenu
+            MoreMenu(values: MoreMenu.Values(model: model, thumbnailSize: thumbnailSize), model: model,
+                     presenter: actions.presenter, setThumbnailSize: { thumbnailSize = $0 })
+                .equatable()
         }
     }
 
@@ -78,39 +80,6 @@ struct PluckToolbar: ToolbarContent {
             .disabled(model.visibleText.isEmpty)
         Button("Export", systemImage: "square.and.arrow.up", action: actions.exportText)
             .disabled(model.visibleText.isEmpty)
-    }
-
-    private var moreMenu: some View {
-        Menu("More", systemImage: "ellipsis.circle") {
-            if model.mode == .images {
-                Button("Select All", systemImage: "checkmark.circle", action: model.selectAllVisibleImages)
-                    .disabled(model.visibleImages.isEmpty)
-                Button("Deselect All", systemImage: "circle") { model.selectedImageIDs = [] }
-                    .disabled(!hasSelection)
-                Picker("Thumbnail Size", selection: $thumbnailSize) {
-                    ForEach(ThumbnailSize.allCases) { size in
-                        Text(size.title).tag(size.rawValue)
-                    }
-                }
-                .pickerStyle(.menu)
-                Picker("Minimum Size", selection: $model.minimumDimension) {
-                    Text("All sizes").tag(0)
-                    ForEach([32, 64, 128, 256, 512], id: \.self) { size in
-                        Text("≥ \(size) px").tag(size)
-                    }
-                }
-                .pickerStyle(.menu)
-                Toggle("Map Mode", systemImage: "map", isOn: $model.isMapMode)
-                    .help("Show each picture as the page does, with the labels painted over it, as on a map")
-                    .accessibilityIdentifier("mapModeToggle")
-                Divider()
-            }
-            Button("Settings…", systemImage: "gearshape") { actions.presenter.isShowingSettings = true }
-            Button("About Pluck", systemImage: "info.circle") { actions.presenter.isShowingAbout = true }
-            Link(destination: AppLinks.privacyPolicy) {
-                Label("Privacy Policy", systemImage: "hand.raised")
-            }
-        }
     }
 }
 

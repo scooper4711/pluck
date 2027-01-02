@@ -129,3 +129,10 @@ a `.bottomBar` group instead of beside the More menu, which leaves the top bar
 Open, the switch and More. The UI tests run on an iPhone simulator with
 `make iphone-uitests`; the tests that need the sidebar beside the grid skip
 there, and `PhoneLayoutUITests` covers R9.
+
+`MoreMenu` is drawn again only when one of its own values changes. The toolbar
+is drawn again with every page read, and iOS closes an open submenu when its
+menu is drawn again.
+The app holds the list of recent documents without watching it, for the same
+reason: a PDF that has been read joins the list, and a watching app would then
+draw its scene and commands again. `OpenRecentMenu` watches the list itself.

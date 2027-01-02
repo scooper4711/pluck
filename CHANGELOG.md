@@ -30,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A header or footer with a page number is left out on every page, also from page 10 on, and no longer cuts a stat
   block short
 - The on-screen keyboard no longer comes up with a menu, such as More, while a PDF's images are shown
+- On the iPad and iPhone, Thumbnail Size and Minimum Size stay open in the More menu while a PDF is still being read.
+  They closed by themselves with every page
 
 ## [2.1.1] - 2026-12-17
 
